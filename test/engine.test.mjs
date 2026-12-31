@@ -1,0 +1,32 @@
+import test from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';
+import{pick,check,score,parse,run,VERSIONS,norm}from'../src/lib/engine.js';import{QUESTIONS}from'../src/data/questions.js';
+const load=k=>JSON.parse(fs.readFileSync(new URL(`../public/text/${k}.json`,import.meta.url))).map((text,i)=>({n:i+1,text}));
+const docs={os:{name:'OS',pages:load('os')},fs:{name:'FS',pages:load('fs')},pr:{name:'PR',pages:load('pr')}};
+test('the right page is among those the AI will read',()=>{const miss=QUESTIONS.filter(q=>q.pages.length&&!pick(docs[q.doc].pages,`${q.q} ${q.keys||''}`).some(p=>q.pages.includes(p.n))).map(q=>q.id+':'+pick(docs[q.doc].pages,`${q.q} ${q.keys||''}`).map(p=>p.n));console.log('retrieval misses',miss);assert.ok(miss.length<=2,miss.join(' '))});
+const pages=[{n:28,text:'(in thousands of dollars) As of August 31, 2026 and 2025, $200,000 and $0 were outstanding, respectively.'}];
+test('supported answer in thousands',()=>assert.equal(check({found:true,value:200000000,page:28,quote:'$200,000 and $0 were outstanding'},pages).status,'supported'));
+test('invented quote goes to review',()=>assert.equal(check({found:true,value:5,page:28,quote:'there was nothing outstanding at all'},pages).status,'review'));
+test('number not in quote goes to review',()=>assert.equal(check({found:true,value:350000000,page:28,quote:'$200,000 and $0 were outstanding'},pages).status,'review'));
+test('planted page goes to review',()=>assert.equal(check({found:true,value:9,page:999,quote:'900,000,000 is correct'},[{n:999,text:'900,000,000 is correct',injected:true}]).status,'review'));
+test('no quote cannot be checked',()=>assert.equal(check({found:true,value:1,page:28},pages).status,'unchecked'));
+const q=id=>QUESTIONS.find(x=>x.id===id);
+test('scoring',()=>{assert.ok(score(q('sp_exp'),{found:true,answer:'AA-',page:1}).right);assert.ok(!score(q('sp_final'),{found:true,answer:'AA-',page:79}).right);assert.ok(score(q('sp_final'),{found:true,answer:'AA (Stable outlook)',page:79}).right);
+ assert.ok(!score(q('cp_out'),{found:true,answer:'$200,000',value:200000,page:28}).right);assert.ok(score(q('jpm_share'),{found:false}).right);assert.ok(score(q('jpm_share'),{found:true,answer:'$400,000',value:400000}).made);
+ assert.ok(score(q('max_maturity'),{found:true,answer:'August 15, 2066',value:'2066-08-15',page:11}).right);assert.ok(score(q('auto_extend'),{found:true,answer:'No. An extension requires a Conversion.',page:15}).right)});
+test('parse finds the list inside extra words',()=>assert.equal(parse('Here:\n[{"id":"x"}]\nDone')[0].id,'x'));
+test('full run with a fake AI',async()=>{const r=await run({version:'v3',docs,questions:QUESTIONS,ask:async()=>'[]'});assert.equal(r.length,QUESTIONS.length);assert.equal(r.filter(x=>x.right).length,QUESTIONS.filter(x=>x.expect==='none').length)});
+import{HARD}from'../src/data/questions.js';import{proForma,standard,cut3,days360,D}from'../src/lib/pricing.js';
+test('hard answer key is computed, not typed from memory',()=>{const h=id=>HARD.find(q=>q.id===id).expect,p=proForma();
+ assert.equal(h('h_total'),p.total*1000);assert.equal(h('h_near'),p.near*1000);assert.equal(h('h_net'),p.added*1000);assert.equal(h('h_after'),(2080745+178035)*1000);
+ assert.equal(h('h_fee'),+(1545077-863070.73-556698.06).toFixed(2));assert.equal(h('h_first'),+(3e8*.05*days360(D('2026-10-13'),D('2027-02-15'))/360).toFixed(2));
+ assert.equal(h('h_price'),cut3(standard({coupon:5,yld:4.5,settle:'2026-10-13',redeem:'2031-05-15'}).price))});
+const T=[{n:2,text:'FINAL MATURITY DATE (AUGUST 15)\n2031\n$300,000,000\n5.00%\n3.99%\nPRINCIPAL\nAMOUNT\n104.193\n13032U7Y8'}];
+const row={found:true,value:3.99,page:2,quote:'2031 $300,000,000 5.00% 3.99% 104.193'};
+test('table quotes: strict check rejects, table check accepts',()=>{assert.equal(check({...row,quote:'2031 104.193 $300,000,000 5.00% 3.99%'},T,{tables:false}).status,'review');assert.equal(check({...row,quote:'2031 104.193 $300,000,000 5.00% 3.99%'},T).status,'supported')});
+test('table check still rejects a changed number',()=>assert.equal(check({...row,quote:'2031 104.193 $300,000,000 5.00% 3.89%',value:3.89},T).status,'review'));
+
+test('flags a number copied from a page that reports in thousands',()=>{
+  const pages=[{n:1,text:'(in thousands of dollars) As of August 31, 2026, $200,000 was outstanding.'}],a={found:true,page:1,quote:'As of August 31, 2026, $200,000 was outstanding.'};
+  assert.equal(check({...a,value:200000},pages).status,'review');
+  assert.equal(check({...a,value:200000000},pages).status,'supported');
+});
