@@ -1,12 +1,13 @@
-import{useEffect,useMemo,useRef,useState}from'react';
+import{createContext,useContext,useEffect,useMemo,useRef,useState}from'react';
 import{Button,Drawer,DrawerCloseButton}from'@salt-ds/core';
 import data from'./data/facts.json';import{FINDINGS,ASKS,RECON}from'./data/brief.js';
 import{SERIES,standard,actual,cut3,proForma}from'./lib/pricing.js';import{connect}from'./lib/ai.js';
-import Skyline from'./Skyline.jsx';import Validation from'./Validation.jsx';import Upload from'./Upload.jsx';
+import Fold from'./Fold.jsx';import Skyline from'./Skyline.jsx';import Validation from'./Validation.jsx';import Upload from'./Upload.jsx';
 const{docs,facts}=data,SHORT={os:'Official statement',fs:'Audit',pr:'Proposal'};
 const KEY='munilens-v1';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 const usd=(n)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const where=(f)=>/^\d+$/.test(f.printed)||/^A-/.test(f.printed)?`page ${f.printed}`:f.printed;
+const Ctx=createContext();
 export default function App(){
   const[tab,setTab]=useState(()=>['review','validation'].includes(location.hash.slice(1))?location.hash.slice(1):'brief');
   const[open,setOpen]=useState(null),[saved,setSaved]=useState(load),[up,setUp]=useState(false),[ai,setAi]=useState(null);
@@ -15,75 +16,82 @@ export default function App(){
   const save=(p)=>setSaved(s=>{const n={...s,...p};try{localStorage.setItem(KEY,JSON.stringify(n))}catch{}return n});
   const go=(t)=>{setTab(t);history.replaceState(null,'','#'+t);scrollTo(0,0)};
   const marks=saved.marks||{};
-  const Src=({ids})=><div className="srcs">{ids.filter((id,i)=>ids.findIndex(x=>facts[x].doc===facts[id].doc&&facts[x].page===facts[id].page)===i).map(id=>{const f=facts[id],m=marks[id];return<button key={id} className="src" onClick={()=>setOpen(id)}>{SHORT[f.doc]}, {where(f)}{m&&<span className={'mark '+(m.s==='flag'?'flag':'')}> ({m.s==='ok'?'approved':m.s==='flag'?'flagged':'corrected'})</span>}</button>})}</div>;
+  
   const TABS=[['brief','Coverage Brief'],['review','Transaction Review'],['validation','Validation']];
   const keys=(e)=>{const i=TABS.findIndex(t=>t[0]===tab),d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const n=TABS[(i+d+3)%3][0];go(n);document.getElementById('tab-'+n)?.focus()};
-  return<>
+  return<Ctx.Provider value={{marks,setOpen}}>
     <div className="strip" aria-hidden="true"/>
     <header className="bar"><div className="wrap"><div className="brand">MuniLens<span>An independent prototype by Katie Robinson</span></div>
       <div className="nav" role="tablist" aria-label="Sections" onKeyDown={keys}>{TABS.map(([k,l])=><button key={k} id={'tab-'+k} role="tab" aria-selected={tab===k} aria-controls="panel" tabIndex={tab===k?0:-1} onClick={()=>go(k)}>{l}</button>)}</div>
       <Button className="cta" sentiment="accented" onClick={()=>setUp(true)}>Analyze a new document <Arrow/></Button></div></header>
-    {tab==='brief'?<Skyline open={()=>setOpen('sched')}/>:<div className="deal"><div className="wrap"><h1>{tab==='review'?'Three documents, one deal':'Can this be trusted?'}</h1><p className="sub">{tab==='review'?'Stanford Health Care borrowed through a state authority in October 2026. See how the terms moved from the proposal, to the final sale, to the audit.':'Every price is recalculated by code. The AI was tested on 41 questions with known answers, and its mistakes are shown below.'}</p></div></div>}
-    {tab!=='validation'&&<dl className="figs wrap"><div><dt>Principal</dt><dd>$478.035M</dd></div><div><dt>Proceeds with premium</dt><dd>$500.000M</dd></div><div><dt>Coupon</dt><dd>5.00%</dd></div><div><dt>Matures</dt><dd>2031 and 2035</dd><dt>Extendable, if conditions are met</dt></div></dl>}
+    {tab==='brief'?<Skyline open={()=>setOpen('sched')}/>:<div className="deal"><div className="wrap"><h1>{tab==='review'?'What changed':'Can you trust it?'}</h1><p className="sub">{tab==='review'?'The same bond sale, described in three documents. Most of it lines up. One item does not.':'The AI is good at finding facts and weaker at math. So code does the math, and a person checks the rest.'}</p></div></div>}
+    {tab==='brief'&&<dl className="figs wrap"><div><dt>Borrowed</dt><dd>$478.0M</dd></div><div><dt>Raised, because buyers paid extra</dt><dd>$500.0M</dd></div><div><dt>Interest rate</dt><dd>5.00%</dd></div><div><dt>Due</dt><dd>2031 and 2035</dd></div></dl>}
     <main id="panel" role="tabpanel" aria-labelledby={'tab-'+tab}>
-      {tab==='brief'&&<Brief{...{Src,saved,save}}/>}
-      {tab==='review'&&<Review{...{Src,setOpen,marks}}/>}
+      {tab==='brief'&&<Brief{...{saved,save}}/>}
+      {tab==='review'&&<Review{...{setOpen}}/>}
       {tab==='validation'&&<Validation ai={ai}/>}
     </main>
     <footer><div className="wrap">Independent prototype by Katie Robinson, built with the open-source Salt Design System. It uses only public documents. The brief was drafted with an AI assistant, and each fact links to its source page. It is not affiliated with or approved by JPMorganChase or Stanford Health Care, and it is not financial advice.</div></footer>
     <Source id={open} close={()=>setOpen(null)} marks={marks} mark={(id,m)=>{const n={...marks};if(m)n[id]=m;else delete n[id];save({marks:n})}}/>
     <Upload open={up} close={()=>setUp(false)} ai={ai}/>
-  </>}
+  </Ctx.Provider>}
 
-function Brief({Src,saved,save}){
+const WORDS=[['Principal','The amount borrowed, which has to be paid back.'],['Premium','The extra amount buyers pay when a bond\u2019s interest rate is higher than they need.'],['Coupon','The bond\u2019s fixed interest rate.'],['Yield','The return a buyer really earns, given the price paid.'],['Callable','The borrower can pay the bond off early, from a set date.'],['Commercial paper','Very short-term borrowing, often used as a bridge.'],['Official statement','The document investors read before buying.'],['Remarketing','Selling bonds again to new buyers when current holders give them back.']];
+function Src({ids}){
+  const{marks,setOpen}=useContext(Ctx),[all,setAll]=useState(false),list=ids.filter((id,i)=>ids.findIndex(x=>facts[x].doc===facts[id].doc&&facts[x].page===facts[id].page)===i);
+  return<div className="srcs">{list.map((id,i)=>{const f=facts[id],m=marks[id];return<button key={id} className={'src'+(i>1&&!all?' extra':'')} onClick={()=>setOpen(id)}>{SHORT[f.doc]}, {where(f)}{m&&<span className={'mark '+(m.s==='flag'?'flag':'')}> ({m.s==='ok'?'approved':m.s==='flag'?'flagged':'corrected'})</span>}</button>})}{list.length>2&&!all&&<button className="src morex noprint" onClick={()=>setAll(true)}>{list.length-2} more</button>}</div>}
+function Brief({saved,save}){
   const[edit,setEdit]=useState(false);const asks=saved.asks||{},notes=saved.notes||'';const p=proForma(),max=Math.max(...p.rows.map(r=>r.total));
   const m=(k)=>'$'+(k/1000).toFixed(1)+'M';
-  return<><section className="wrap"><h2>What to know before the next conversation</h2><p className="lead">Six points from three public documents. Select a source to see the exact page.</p>
-      <div className="finds">{FINDINGS.map((f,i)=><article className="find" key={f.id}><span className="num" aria-hidden="true">{String(i+1).padStart(2,'0')}</span><div><h3>{f.title}</h3><span className={'lvl '+f.level}>{f.level} priority</span></div><div><p>{f.text}</p><p className="why">{f.why}</p><Src ids={f.src}/></div></article>)}</div></section>
+  return<><section className="wrap"><h2>Six things to know</h2><p className="lead">Most important first. Open one for the detail and the source page.</p>
+      <div className="finds">{FINDINGS.map((f,i)=><article className="find" key={f.id}><span className="num" aria-hidden="true">{i+1}</span><h3>{f.title}</h3><p className="short">{f.short}</p><Fold more="Details" less="Close" open={i===0}><p>{f.text}</p><p className="why">{f.why}</p><Src ids={f.src}/></Fold></article>)}</div></section>
     <section className="wrap printonly"><h2>Principal due by fiscal year</h2><div className="bars">{p.rows.map(r=><FragmentRow key={r.year} r={r} max={max} m={m}/>)}</div><p className="key"><span><i style={{background:'var(--navy)'}}/>In the audit</span><span><i style={{background:'var(--sky)'}}/>Added by the 2026 bonds</span><span>Excludes $168.2M of debt subject to remarketing.</span></p></section>
-    <section className="beige"><div className="wrap"><div className="top"><div><h2>Questions for the client</h2><p className="lead">Edit these, add your notes, then export the brief.</p></div><div className="noprint btns">
+    <section className="beige"><div className="wrap"><div className="top"><div><h2>Five questions to ask</h2><p className="lead">Edit them, add notes, and export the brief.</p></div><div className="noprint btns">
           <Button appearance="bordered" onClick={()=>setEdit(!edit)}>{edit?'Done editing':'Edit brief'}</Button><Button sentiment="accented" onClick={()=>{setEdit(false);setTimeout(()=>print(),50)}}>Export as PDF <Arrow/></Button></div></div>
         <div className="asks">{ASKS.map(a=><div className="ask" key={a.id}>{edit?<textarea className="ed" rows={4} aria-label="Edit question" value={asks[a.id]??a.q} onChange={e=>save({asks:{...asks,[a.id]:e.target.value}})}/>:<h3>{asks[a.id]??a.q}</h3>}<p>{a.why}</p><Src ids={a.src}/></div>)}
-        <div className={'ask'+(notes||edit?'':' noprint')}><h3>Your notes</h3>{edit?<><textarea className="ed" rows={4} aria-label="Your notes" value={notes} onChange={e=>save({notes:e.target.value})}/><Button appearance="transparent" onClick={()=>save({asks:{},notes:''})}>Undo all edits</Button></>:notes?<p style={{whiteSpace:'pre-wrap'}}>{notes}</p>:<><p>Add what you already know about this client. Notes stay in this browser.</p><button className="src addnote" onClick={()=>setEdit(true)}>Add a note <Arrow/></button></>}</div></div></div></section></>}
+        <div className={'ask'+(notes||edit?'':' noprint')}><h3>Your notes</h3>{edit?<><textarea className="ed" rows={4} aria-label="Your notes" value={notes} onChange={e=>save({notes:e.target.value})}/><Button appearance="transparent" onClick={()=>save({asks:{},notes:''})}>Undo all edits</Button></>:notes?<p style={{whiteSpace:'pre-wrap'}}>{notes}</p>:<><p>Notes stay in this browser.</p><button className="src addnote" onClick={()=>setEdit(true)}>Add a note <Arrow/></button></>}</div></div></div></section>
+    <section className="wrap words noprint"><Fold more="Bond words in plain English" less="Close the word list"><dl className="gloss">{WORDS.map(([w,d])=><div key={w}><dt>{w}</dt><dd>{d}</dd></div>)}</dl></Fold></section></>}
 const Arrow=()=><span className="arr" aria-hidden="true">→</span>;
 const FragmentRow=({r,max,m})=><><span>FY{r.year}</span><span className="b"><i style={{width:r.audit/max*100+'%'}}/><i style={{width:r.added/max*100+'%'}}/></span><span className="v">{m(r.total)}</span></>;
 
-function Review({Src,setOpen}){
+function Review({setOpen}){
   const Cell=([t,id])=>id?<button className="cell" onClick={()=>setOpen(id)}>{t}</button>:<span className="mark" style={{fontSize:'inherit'}}>{t}</span>;
   const T=[['Principal','$300,000,000','$178,035,000','terms_a','terms_b'],['Coupon','5.00%','5.00%','terms_a','terms_b'],['Yield','3.99%','4.26%','terms_a','terms_b'],['Offering price','104.193','105.272','terms_a','terms_b'],['First optional call','May 15, 2031','May 15, 2035','call','call'],['Scheduled maturity','August 15, 2031','August 15, 2035','terms_a','terms_b'],['Latest possible maturity','August 15, 2066','August 15, 2066','max_mat','max_mat']];
   const[note,setNote]=useState(null);const only=note==='bad';
-  return<><section className="wrap"><h2>Side by side</h2><p className="lead">The proposal came first, then the final terms, then the audit. Select any figure to see its page.</p>
-      <div className="scroll"><table className="t recon"><thead><tr><th>Item</th><th>Proposal, September 24</th><th>Official statement, September 30</th><th>Audit, issued December 15</th><th>Result</th></tr></thead><tbody>
-      {RECON.map(r=><tr key={r.item}><td className="it"><b style={{fontWeight:600}}>{r.item}</b><div className="mark" style={{maxWidth:'34ch',fontWeight:400}}>{r.note}</div></td><td data-l="Proposal">{Cell(r.pr)}</td><td data-l="Statement">{Cell(r.os)}</td><td data-l="Audit">{Cell(r.fs)}</td><td data-l="Result"><span className={'st '+({Matched:'ok',Explained:'ok',Changed:'mid'}[r.r]||'bad')}>{r.r}</span></td></tr>)}</tbody></table></div></section>
-    <section className="beige"><div className="wrap cols"><div><h2>When each series can change</h2><p className="lead">Select a part of the timeline to see what it means.</p><Timeline Src={Src}/></div>
-      <div><h2>Bond terms</h2><table className="t"><thead><tr><th/><th className="n">Series A</th><th className="n">Series B</th></tr></thead><tbody>{T.map(([l,a,b,x,y])=><tr key={l}><td>{l}</td><td className="n">{Cell([a,x])}</td><td className="n">{Cell([b,y])}</td></tr>)}</tbody></table></div></div></section>
-    <Pricing Src={Src}/></>}
+  const main=RECON.filter(r=>r.r==='Needs review'||r.r==='Changed').sort((a,b)=>(b.r==='Needs review')-(a.r==='Needs review')),rest=RECON.filter(r=>!main.includes(r));
+  const Table=({rows})=><div className="scroll"><table className="t recon"><thead><tr><th>Item</th><th>Proposal</th><th>Final terms</th><th>Audit</th><th>Result</th></tr></thead><tbody>
+      {rows.map(r=><tr key={r.item}><td className="it"><b>{r.item}</b><div className="mark">{r.note}</div></td><td data-l="Proposal">{Cell(r.pr)}</td><td data-l="Final terms">{Cell(r.os)}</td><td data-l="Audit">{Cell(r.fs)}</td><td data-l="Result"><span className={'st '+({Matched:'ok',Explained:'ok',Changed:'mid'}[r.r]||'bad')}>{r.r==='Explained'?'Agrees':r.r==='Matched'?'Agrees':r.r}</span></td></tr>)}</tbody></table></div>;
+  return<><section className="wrap"><div className="tallys"><div className="bad"><b>1</b>needs a person to check</div><div><b>3</b>changed after the proposal</div><div><b>5</b>agree</div></div>
+      <Table rows={main}/><Fold className="gap" more="Show the 5 that agree" less="Hide the 5 that agree"><Table rows={rest}/></Fold></section>
+    <section className="beige"><div className="wrap"><div><h2>When the bonds come due</h2><p className="lead">Select any part of the timeline.</p><Timeline/></div>
+      <Fold className="gap" more="See all bond terms" less="Hide bond terms"><table className="t"><thead><tr><th/><th className="n">Series A</th><th className="n">Series B</th></tr></thead><tbody>{T.map(([l,a,b,x,y])=><tr key={l}><td>{l}</td><td className="n">{Cell([a,x])}</td><td className="n">{Cell([b,y])}</td></tr>)}</tbody></table></Fold></div></section>
+    <Pricing/></>}
 
-function Timeline({Src}){
+function Timeline(){
   const[s,setS]=useState('A-ext');const x=(y)=>(y-2026.78)/(2066.62-2026.78)*100;
   const R={A:{mat:2031.62,call:2031.37,c:'May 15, 2031',m:'August 15, 2031'},B:{mat:2035.62,call:2035.37,c:'May 15, 2035',m:'August 15, 2035'}};const[k,p]=s.split('-'),r=R[k];
-  const text={fix:[`Fixed at 5.00% until ${r.m}`,'Interest is paid every February 15 and August 15, starting February 15, 2027.',['basis',k==='A'?'terms_a':'terms_b']],
-    win:[`Decision window opens ${r.c}`,`From this date, Stanford Health Care can redeem Series ${k} at face value, or convert it to a new rate period.`,['call','cond1']],
-    ext:['Possible, not automatic',`Series ${k} matures on ${r.m} unless Stanford Health Care converts it and chooses a later date. That needs a bond counsel opinion, and enough money from new buyers to pay current holders, or money from Stanford Health Care to cover the gap. If a condition is not met, the bonds keep their rate and maturity.`,['extend','cond1','cond2','max_mat']]}[p];
+  const text={fix:[`Fixed at 5.00% until ${r.m}`,'Nothing changes until then. Interest is paid twice a year.',['basis',k==='A'?'terms_a':'terms_b']],
+    win:[`Decision window opens ${r.c}`,`From this date, the hospital can pay off Series ${k} early, or reset it with a new rate and a later due date.`,['call','cond1']],
+    ext:['Possible, not automatic',`Series ${k} is due on ${r.m}. To extend it, the hospital needs a lawyer\u2019s opinion and enough money, usually from new buyers, to pay the current holders. Otherwise the due date stays.`,['extend','cond1','cond2','max_mat']]}[p];
   const B=(id,cls,l,w,t,lab)=><button className={cls} aria-pressed={s===id} aria-label={lab} title={lab} style={{left:l+'%',width:w+'%'}} onClick={()=>setS(id)}>{t}</button>;
-  return<><div className="tl">{['A','B'].map(q=><div className="row" key={q}><span className="name">Series {q}</span>{B(q+'-fix','fix',0,x(R[q].mat),q==='B'?'Fixed 5.00%':'5.00%',`Series ${q} fixed period`)}{B(q+'-ext','ext',x(R[q].mat),100-x(R[q].mat),'Extension, only if conditions are met',`Series ${q} possible extension`)}{B(q+'-win','win',x(R[q].call),1,'',`Series ${q} decision window`)}</div>)}
+  return<><div className="tl">{['A','B'].map(q=><div className="row" key={q}><span className="name">Series {q}</span>{B(q+'-fix','fix',0,x(R[q].mat),q==='B'?'Fixed 5.00%':'5.00%',`Series ${q} fixed period`)}{B(q+'-ext','ext',x(R[q].mat),100-x(R[q].mat),'Could be extended to 2066',`Series ${q} possible extension`)}{B(q+'-win','win',x(R[q].call),1,'',`Series ${q} decision window`)}</div>)}
     <div className="axis">{[2027,2031,2035,2045,2055,2066].map(y=><span key={y} style={{left:Math.max(0,x(y+.4))+'%'}}>{y}</span>)}</div></div>
     <p className="key"><span><i style={{background:'var(--navy)'}}/>Current fixed rate</span><span><i style={{background:'var(--sky)'}}/>Decision window</span><span><i style={{background:'#dbe5f1',border:'1px dashed #7189a5',boxSizing:'border-box'}}/>Possible extension</span></p>
     <div className="note" aria-live="polite"><b>Series {k}: {text[0]}</b><br/>{text[1]}<Src ids={text[2]}/></div></>}
 
-function Pricing({Src}){
+function Pricing(){
   const[id,setId]=useState('A'),[v,setV]=useState({yld:'3.99',redeem:'2031-05-15',settle:'2026-10-13'}),[way,setWay]=useState('standard');const s=SERIES[id];
   const choose=(i)=>{setId(i);setV({yld:String(SERIES[i].yld),redeem:SERIES[i].call,settle:SERIES[i].settle})};
   const ok=+v.yld>0&&+v.yld<20&&/^\d{4}-\d\d-\d\d$/.test(v.redeem)&&/^\d{4}-\d\d-\d\d$/.test(v.settle)&&v.redeem>v.settle&&v.redeem<'2067';
   const a={coupon:s.coupon,yld:+v.yld,settle:v.settle,redeem:v.redeem},same=ok&&+v.yld===s.yld&&v.redeem===s.call&&v.settle===s.settle;
   const r=useMemo(()=>ok?(way==='standard'?standard(a):actual(a)):null,[id,v.yld,v.redeem,v.settle,way]);const price=r?cut3(r.price):null,diff=r?price-s.published:0;
-  const why=!r?'':way==='standard'&&same?'Exact match. The bonds sell above face value and can be called, so the price assumes they are paid off on the first call date.':way==='actual'&&same?`Too high by ${diff.toFixed(3)} per $100, or about ${usd(diff/100*s.principal)} on this series. This adds up the payments the bond really makes, including a short first one. The market uses the standard formula instead.`:v.redeem===s.maturity&&+v.yld===s.yld?`Too high by ${diff.toFixed(3)}. Pricing to maturity ignores the earlier call date.`:'You changed an input, so this will not match the published price.';
-  return<section className="night"><div className="wrap"><h2>Price check</h2><p className="lead">Recalculates each offering price from the bond terms. Plain code does the math, not AI.</p><div className="calc"><div>
+  const why=!r?'':way==='standard'&&same?'Exact match. The price assumes the bonds are paid off on the first date allowed, which is the market rule.':way==='actual'&&same?`Too high by ${diff.toFixed(3)} per $100, or about ${usd(diff/100*s.principal)} on this series. This adds up the payments the bond really makes, including a short first one. The market uses the standard formula instead.`:v.redeem===s.maturity&&+v.yld===s.yld?`Too high by ${diff.toFixed(3)}. Pricing to maturity ignores the earlier call date.`:'You changed an input, so this will not match the published price.';
+  return<section className="night"><div className="wrap"><h2>Is the price right?</h2><p className="lead">Yes. Code reworks each bond price from scratch and gets the published number. Change the yield to see the price move.</p><div className="calc"><div>
       <label>Series<select value={id} onChange={e=>choose(e.target.value)}><option value="A">Series A</option><option value="B">Series B</option></select></label>
       <label>Yield (%)<input inputMode="decimal" value={v.yld} onChange={e=>setV({...v,yld:e.target.value})}/></label>
-      <label>Settlement date<input type="date" value={v.settle} onChange={e=>setV({...v,settle:e.target.value})}/></label>
+      <Fold more="More inputs" less="Fewer inputs"><label>Settlement date<input type="date" value={v.settle} onChange={e=>setV({...v,settle:e.target.value})}/></label>
       <label>Assumed payoff date<input type="date" value={v.redeem} onChange={e=>setV({...v,redeem:e.target.value})}/></label>
-      <label>Method<select value={way} onChange={e=>setWay(e.target.value)}><option value="standard">Standard municipal formula</option><option value="actual">Actual payment dates</option></select></label>
+      <label>Method<select value={way} onChange={e=>setWay(e.target.value)}><option value="standard">Standard municipal formula</option><option value="actual">Actual payment dates</option></select></label></Fold>
       <Button appearance="transparent" onClick={()=>{choose(id);setWay('standard')}}>Reset</Button></div>
     <div><div className="pair"><div><span>Calculated price</span><b className="big">{r?price.toFixed(3):'Check inputs'}</b></div><div><span>Published price</span><b className="big">{s.published.toFixed(3)}</b></div><div><span>Difference</span><b className="big" style={{color:r&&Math.abs(diff)>=.0005?'#ff9d94':'inherit'}}>{r?(Math.abs(diff)<.0005?'0.000':(diff>0?'+':'')+diff.toFixed(3)):'n/a'}</b></div></div>
       <div className="note">{r?why:'The payoff date must come after settlement, and the yield must be above zero.'}</div>
