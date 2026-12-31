@@ -6,8 +6,8 @@ A prototype for public finance bankers. It takes one real hospital bond sale, co
 
 ## What it does
 
-- **Coverage Brief:** six points to know, five questions for the client, and principal due by year. You can edit it and export it as a PDF.
-- **Transaction Review:** the proposal, official statement, and audit side by side, plus a price calculator that matches both published prices to three decimals.
+- **Coverage Brief:** six key developments, five client discussion priorities, and pro forma principal by fiscal year as a skyline, chart, or table. You can edit it and export it as a PDF.
+- **Transaction Review:** the proposal, official statement, and audit side by side, plus a pricing check that matches both published prices to three decimals, and a yield sensitivity table.
 - **Validation:** how the AI did on 41 questions with known answers, and which mistakes the code check catches and misses.
 - **Analyze a new document:** finds the pages most likely to answer ten common questions in any readable bond PDF, on your own device.
 
