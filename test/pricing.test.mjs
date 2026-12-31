@@ -11,3 +11,9 @@ test('higher yield means lower price',()=>{const p=y=>standard({coupon:5,yld:y,s
 test('30/360 day count',()=>assert.equal(days360(D('2026-10-13'),D('2027-02-15')),122));
 test('par plus premium',()=>{const a=SERIES.A.principal*(SERIES.A.published-100)/100,b=SERIES.B.principal*(SERIES.B.published-100)/100;assert.equal(Math.round(a),12579000);assert.equal(b.toFixed(2),'9386005.20');assert.equal(Math.round(478035000+a+b),500000005)});
 test('debt after closing',()=>{const p=proForma();assert.equal(p.total,3144155);assert.equal(p.added,278035);assert.equal(p.near,650245)});
+
+test('prices to the lower of call and maturity',async()=>{
+  const{convention,cut3,SERIES}=await import('../src/lib/pricing.js');const at=(k,y)=>{const c=convention(SERIES[k],y);return[c.to,cut3(c.applied),cut3(c.call),cut3(c.maturity)]};
+  assert.deepEqual(at('A',3.99).slice(0,2),['call',104.193]);assert.deepEqual(at('B',4.26).slice(0,2),['call',105.272]);
+  assert.deepEqual(at('B',5.26),['maturity',98.173,98.216,98.173]);assert.deepEqual(at('A',4.99),['maturity',100.035,100.036,100.035]);
+});
