@@ -1,7 +1,7 @@
 import{createContext,useContext,useEffect,useMemo,useRef,useState}from'react';
 import{Button,Drawer,DrawerCloseButton}from'@salt-ds/core';
 import data from'./data/facts.json';import{FINDINGS,ASKS,RECON}from'./data/brief.js';
-import{SERIES,standard,actual,cut3,proForma}from'./lib/pricing.js';import{connect}from'./lib/ai.js';
+import{SERIES,standard,actual,cut3,proForma,convention}from'./lib/pricing.js';import{connect}from'./lib/ai.js';
 import Fold from'./Fold.jsx';import Skyline from'./Skyline.jsx';import Validation from'./Validation.jsx';import Upload from'./Upload.jsx';
 const{docs,facts}=data,SHORT={os:'Official statement',fs:'Audit',pr:'Proposal'};
 const KEY='munilens-v1';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
@@ -24,9 +24,9 @@ export default function App(){
     <div className="strip" aria-hidden="true"/>
     <header className="bar"><div className="wrap"><div className="brand">MuniLens<span>An independent prototype by Katie Robinson</span></div>
       <div className="nav" role="tablist" aria-label="Sections" onKeyDown={keys}>{TABS.map(([k,l])=><button key={k} id={'tab-'+k} role="tab" aria-selected={tab===k} aria-controls="panel" tabIndex={tab===k?0:-1} onClick={()=>go(k)}>{l}</button>)}</div>
-      <Button className="cta" sentiment="accented" onClick={()=>setUp(true)}>Analyze a new document <Arrow/></Button></div></header>
-    {tab==='brief'?<Skyline open={()=>setOpen('sched')}/>:<div className="deal"><div className="wrap"><h1>{tab==='review'?'Transaction Review':'Validation'}</h1></div></div>}
-    {tab==='brief'&&<dl className="figs wrap"><div><dt>Aggregate principal</dt><dd>$478.035M</dd></div><div><dt>Gross bond proceeds</dt><dd>$500.000M</dd></div><div><dt>Coupon rate</dt><dd>5.00%</dd></div><div><dt>Scheduled maturities</dt><dd>2031 and 2035</dd></div></dl>}
+      <Button className="cta" sentiment="accented" onClick={()=>setUp(true)}>Analyze a document <Arrow/></Button></div></header>
+    {tab==='brief'?<><div className="intro wrap"><div className="say"><h1>Coverage Brief</h1><p className="about">Public finance intelligence for reviewing bond transactions, reconciling disclosures, and preparing client briefings.</p></div><div className="who"><p className="client">Stanford Health Care</p><p className="formal">California Health Facilities Financing Authority, 2026 Series A and B Revenue Bonds. Closed October 13, 2026.</p></div></div>
+      <dl className="figs wrap"><div><dt>Aggregate principal</dt><dd>$478.035M</dd></div><div><dt>Gross bond proceeds</dt><dd>$500.000M</dd></div><div><dt>Coupon rate</dt><dd>5.00%</dd></div><div><dt>Scheduled maturities</dt><dd>2031 and 2035</dd></div></dl><Skyline open={()=>setOpen('sched')}/></>:<div className="deal"><div className="wrap"><h1>{tab==='review'?'Transaction Review':'Validation'}</h1></div></div>}
     <main id="panel" role="tabpanel" aria-labelledby={'tab-'+tab}>
       {tab==='brief'&&<Brief{...{saved,save}}/>}
       {tab==='review'&&<Review{...{setOpen}}/>}
@@ -79,27 +79,31 @@ function Timeline(){
     <div className="note" aria-live="polite"><b>Series {k}: {text[0]}</b><br/>{text[1]}<Src ids={text[2]}/></div></>}
 
 function Pricing(){
-  const[id,setId]=useState('A'),[v,setV]=useState({yld:'3.99',redeem:'2031-05-15',settle:'2026-10-13'}),[way,setWay]=useState('standard');const s=SERIES[id];
-  const choose=(i)=>{setId(i);setV({yld:String(SERIES[i].yld),redeem:SERIES[i].call,settle:SERIES[i].settle})};
-  const ok=+v.yld>0&&+v.yld<20&&/^\d{4}-\d\d-\d\d$/.test(v.redeem)&&/^\d{4}-\d\d-\d\d$/.test(v.settle)&&v.redeem>v.settle&&v.redeem<'2067';
-  const a={coupon:s.coupon,yld:+v.yld,settle:v.settle,redeem:v.redeem},same=ok&&+v.yld===s.yld&&v.redeem===s.call&&v.settle===s.settle;
-  const r=useMemo(()=>ok?(way==='standard'?standard(a):actual(a)):null,[id,v.yld,v.redeem,v.settle,way]);const price=r?cut3(r.price):null,diff=r?price-s.published:0;
-  const why=!r?'':way==='standard'&&same?`Matches the published price. The unrounded result is ${r.price.toFixed(5)}, cut off at three decimals. The official statement prices this series to its par call on ${id==='A'?'May 15, 2031':'May 15, 2035'}.`:way==='actual'&&same?`Too high by ${diff.toFixed(3)} per $100, or about ${usd(diff/100*s.principal)} on this series. This adds up the payments the bond really makes, including a short first one. The market uses the standard formula instead.`:v.redeem===s.maturity&&+v.yld===s.yld?`Too high by ${diff.toFixed(3)}. Pricing to maturity ignores the earlier call date.`:'You changed an input, so this will not match the published price.';
-  return<section className="night"><div className="wrap"><h2>Independent pricing verification</h2><p className="lead">Recalculates each offering price from the bond terms with the standard municipal formula. Change the yield to test the price.</p><div className="calc"><div>
+  const[id,setId]=useState('A'),[v,setV]=useState({yld:'3.99',redeem:'2031-05-15',settle:'2026-10-13'}),[way,setWay]=useState('standard'),[basis,setBasis]=useState('lower');const s=SERIES[id];
+  const choose=(i)=>{setId(i);setBasis('lower');setV({yld:String(SERIES[i].yld),redeem:SERIES[i].call,settle:SERIES[i].settle})};
+  const day=/^\d{4}-\d\d-\d\d$/,ok=+v.yld>0&&+v.yld<20&&day.test(v.settle)&&v.settle<s.call&&(basis!=='custom'||(day.test(v.redeem)&&v.redeem>v.settle&&v.redeem<'2067'));
+  const cv=ok?convention(s,+v.yld,v.settle):null,to=!cv?null:basis==='lower'?cv.to:basis,redeem=to==='call'?s.call:to==='maturity'?s.maturity:v.redeem;
+  const a={coupon:s.coupon,yld:+v.yld,settle:v.settle,redeem},same=ok&&+v.yld===s.yld&&v.settle===s.settle;
+  const r=useMemo(()=>ok?(way==='standard'?standard(a):actual(a)):null,[id,v.yld,redeem,v.settle,way,ok]);const price=r?cut3(r.price):null,diff=r?price-s.published:0;
+  const how=basis==='lower'?`Priced to ${to}, because that gives the lower price. This is the municipal convention for a callable bond.`:basis==='custom'?'Priced to the date you chose.':`Priced to ${to}, because you selected it.`;
+  const why=!r?'':way==='actual'?`${how} This method discounts the exact payment dates, including the short first one. ${same&&to==='call'?`It comes out ${diff.toFixed(3)} per $100 above the published price, or about ${usd(diff/100*s.principal)} on this series, because`:'It will not match published prices, because'} the market uses the standard formula.`:same&&to==='call'?`Matches the published price. The unrounded result is ${r.price.toFixed(5)}, cut off at three decimals. ${how} The official statement also prices this series to its par call.`:`${how} ${same?'':'You changed an input, so this will not match the published price.'}`;
+  return<section className="night"><div className="wrap"><h2>Independent pricing verification</h2><p className="lead">Recalculates each offering price from the bond terms. Change the yield to test it.</p><div className="calc"><div>
       <label>Series<select value={id} onChange={e=>choose(e.target.value)}><option value="A">Series A</option><option value="B">Series B</option></select></label>
       <label>Yield (%)<input inputMode="decimal" value={v.yld} onChange={e=>setV({...v,yld:e.target.value})}/></label>
       <Fold more="More inputs" less="Fewer inputs"><label>Settlement date<input type="date" value={v.settle} onChange={e=>setV({...v,settle:e.target.value})}/></label>
-      <label>Assumed payoff date<input type="date" value={v.redeem} onChange={e=>setV({...v,redeem:e.target.value})}/></label>
+      <label>Redemption assumption<select value={basis} onChange={e=>setBasis(e.target.value)}><option value="lower">Lower of call and maturity</option><option value="call">To call</option><option value="maturity">To maturity</option><option value="custom">Another date</option></select></label>
+      {basis==='custom'&&<label>Redemption date<input type="date" value={v.redeem} onChange={e=>setV({...v,redeem:e.target.value})}/></label>}
       <label>Method<select value={way} onChange={e=>setWay(e.target.value)}><option value="standard">Standard municipal formula</option><option value="actual">Actual payment dates</option></select></label></Fold>
       <Button appearance="transparent" onClick={()=>{choose(id);setWay('standard')}}>Reset</Button></div>
-    <div><div className="pair"><div><span>Calculated price</span><b className="big">{r?price.toFixed(3):'Check inputs'}</b></div><div><span>Published price</span><b className="big">{s.published.toFixed(3)}</b></div><div><span>Difference</span><b className="big" style={{color:r&&Math.abs(diff)>=.0005?'#ff9d94':'inherit'}}>{r?(Math.abs(diff)<.0005?'0.000':(diff>0?'+':'')+diff.toFixed(3)):'n/a'}</b></div></div>
-      <div className="note">{r?why:'The payoff date must come after settlement, and the yield must be above zero.'}</div>
+    <div><div className="pair"><div><span>Applied price{to&&to!=='custom'?`, to ${to}`:''}</span><b className="big">{r?price.toFixed(3):'Check inputs'}</b></div><div><span>Published price</span><b className="big">{s.published.toFixed(3)}</b></div><div><span>Difference</span><b className="big" style={{color:r&&Math.abs(diff)>=.0005?'#ff9d94':'inherit'}}>{r?(Math.abs(diff)<.0005?'0.000':(diff>0?'+':'')+diff.toFixed(3)):'n/a'}</b></div></div>
+      {cv&&<dl className="both"><div className={to==='call'?'on':''}><dt>Price to call, {s.call.slice(0,4)}</dt><dd>{cut3(cv.call).toFixed(3)}</dd></div><div className={to==='maturity'?'on':''}><dt>Price to maturity, {s.maturity.slice(0,4)}</dt><dd>{cut3(cv.maturity).toFixed(3)}</dd></div></dl>}
+      <div className="note">{r?why:'Enter a yield above zero, and a settlement date before the call date.'}</div>
       {r&&<details><summary>See every step</summary><p style={{fontSize:14}}>{way==='standard'?`Payments are counted back every six months from the payoff date. The total is ${r.gross.toFixed(5)}. Take off ${r.accrued.toFixed(5)} for interest since the last payment date in that pattern, and the price is ${r.price.toFixed(5)}. Municipal prices are cut off at three decimals, not rounded.`:`Interest is counted from settlement, so the first payment is smaller. The total is ${r.price.toFixed(5)}.`} Each year has 360 days, with twelve months of 30 days.</p>
         <div className="scroll"><table className="t"><thead><tr><th>Date</th><th className="n">Six-month periods away</th><th className="n">Payment per $100</th><th className="n">Discount factor</th><th className="n">Value today</th></tr></thead><tbody>{r.flows.map(f=><tr key={f.date}><td>{f.date}</td><td className="n">{f.periods.toFixed(4)}</td><td className="n">{f.cash.toFixed(4)}</td><td className="n">{f.df.toFixed(6)}</td><td className="n">{f.pv.toFixed(5)}</td></tr>)}</tbody></table></div></details>}
       <Src ids={[id==='A'?'terms_a':'terms_b','priced_call','basis']}/></div></div><Sensitivity/></div></section>}
 function Sensitivity(){
-  const rows=[-100,-50,0,50,100].map(b=>{const c=['A','B'].map(k=>{const s=SERIES[k],f=d=>standard({coupon:s.coupon,yld:s.yld+b/100,settle:s.settle,redeem:d}).price,x=f(s.call),y=f(s.maturity);return{p:cut3(Math.min(x,y)),to:x<=y?'call':'maturity',s}});return{b,c,v:c.reduce((t,q)=>t+(q.p-q.s.published)/100*q.s.principal,0)}});
-  return<div className="sens"><h3>Yield sensitivity at issuance</h3><p>Each price uses the lower of price to call and price to maturity.</p><div className="scroll"><table className="t"><thead><tr><th>Yield change</th><th className="n">Series A price</th><th className="n">Series B price</th><th className="n">Change in combined value</th></tr></thead><tbody>{rows.map(({b,c,v})=><tr key={b}><td>{b===0?'As priced':`${b>0?'+':'-'}${Math.abs(b)} bps`}</td>{c.map(q=><td className="n" key={q.s.id}>{q.p.toFixed(3)}<div className="mark">to {q.to}</div></td>)}<td className="n">{b===0?'$0':`${v>0?'+':'-'}$${(Math.abs(v)/1e6).toFixed(1)}M`}</td></tr>)}</tbody></table></div></div>}
+  const rows=[-100,-50,0,50,100].map(b=>{const c=['A','B'].map(k=>{const s=SERIES[k],c=convention(s,s.yld+b/100);return{p:cut3(c.applied),to:c.to,s}});return{b,c,v:c.reduce((t,q)=>t+(q.p-q.s.published)/100*q.s.principal,0)}});
+  return<div className="sens"><h3>Yield sensitivity at issuance</h3><p>Uses the same convention as the calculator above: the lower of price to call and price to maturity.</p><div className="scroll"><table className="t"><thead><tr><th>Yield change</th><th className="n">Series A price</th><th className="n">Series B price</th><th className="n">Change in combined value</th></tr></thead><tbody>{rows.map(({b,c,v})=><tr key={b}><td>{b===0?'As priced':`${b>0?'+':'-'}${Math.abs(b)} bps`}</td>{c.map(q=><td className="n" key={q.s.id}>{q.p.toFixed(3)}<div className="mark">to {q.to}</div></td>)}<td className="n">{b===0?'$0':`${v>0?'+':'-'}$${(Math.abs(v)/1e6).toFixed(1)}M`}</td></tr>)}</tbody></table></div></div>}
 
 function Source({id,close,marks,mark}){
   const f=id?facts[id]:null,m=id?marks[id]:null,[fix,setFix]=useState(null),box=useRef(null);

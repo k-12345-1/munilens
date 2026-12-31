@@ -1,9 +1,9 @@
 import{useEffect,useRef,useState}from'react';import{Button,Dialog,DialogHeader,DialogContent,DialogCloseButton}from'@salt-ds/core';
-import{run,pick,check}from'./lib/engine.js';import{GENERIC}from'./data/questions.js';
+import Sample from'./Sample.jsx';import{run,pick,check}from'./lib/engine.js';import{GENERIC}from'./data/questions.js';
 const LAB={issuer:'Issuer',borrower:'Who repays the bonds',par:'Total principal',last_maturity:'Final scheduled maturity',call:'First optional call',premium:'Issue premium or discount',ratings:'Ratings',underwriters:'Underwriters',security:'What secures the bonds',unusual:'Extension or forced sale back'};
 const ST={supported:['Supported','ok'],review:['Needs review','bad'],missing:['Not found','mid'],unchecked:['Not checked','mid']};
 export default function Upload({open,close,ai}){
-  const[st,setSt]=useState({}),pdf=useRef(null),cv=useRef(null),[view,setView]=useState(null);
+  const[tab,setTab]=useState('sample'),[st,setSt]=useState({}),pdf=useRef(null),cv=useRef(null),[view,setView]=useState(null);
   async function read(file){
     if(!file)return;setView(null);
     if(file.type!=='application/pdf'&&!/\.pdf$/i.test(file.name))return setSt({err:'Please choose a PDF.'});
@@ -26,11 +26,13 @@ export default function Upload({open,close,ai}){
   }
   useEffect(()=>{if(!view||!pdf.current)return;let off=false;(async()=>{const p=await pdf.current.getPage(view),vp=p.getViewport({scale:1.6}),c=cv.current;if(off||!c)return;c.width=vp.width;c.height=vp.height;await p.render({canvasContext:c.getContext('2d'),canvas:c,viewport:vp}).promise;c.scrollIntoView({block:'nearest'})})().catch(()=>{});return()=>{off=true}},[view]);
   const P=({ns})=><>{ns.map((n,i)=><span key={n}>{i>0&&', '}<button className="cell" onClick={()=>setView(n)}>{n}</button></span>)}</>;
-  return<Dialog open={open} onOpenChange={o=>{if(!o)close()}} size="large"><DialogHeader header="Analyze a new document"/><DialogContent>
-    <p className="lead">Choose a public bond document with readable text. {ai?'The pages that look relevant are sent to the AI. The rest stay on your device.':'It is read on your device and is not sent anywhere.'}</p>
+  return<Dialog open={open} onOpenChange={o=>{if(!o)close()}} size="large"><DialogHeader header="Analyze a document"/><DialogContent>
+    <div className="seg" role="group" aria-label="Choose what to do">{[['sample','Explore a sample analysis'],['pdf','Use your own PDF']].map(([k,l])=><button key={k} aria-pressed={tab===k} onClick={()=>setTab(k)}>{l}</button>)}</div>
+    {tab==='sample'?<Sample/>:<>
+    <p className="lead">Choose a public bond document with readable text. {ai?'The pages that look relevant are sent to Claude. The rest stay on your device.':'This public site runs step 1 only: it finds the pages most likely to answer ten standard questions. Your file is read on your device and is not sent anywhere.'}</p>
     <div className="drop" onDragOver={e=>e.preventDefault()} onDrop={e=>{e.preventDefault();read(e.dataTransfer.files[0])}}><label style={{cursor:'pointer'}}>Drop a PDF here, or <span style={{color:'var(--blue)',textDecoration:'underline'}}>choose a file</span><input type="file" accept="application/pdf,.pdf" aria-label="Choose a PDF" style={{display:'block',margin:'12px auto 0'}} onChange={e=>read(e.target.files[0])}/></label></div>
     <div aria-live="polite">{st.err&&<p style={{color:'var(--red)'}}>{st.err}</p>}{st.msg&&<p>{st.msg}</p>}</div>
     {st.rows&&<><h3 style={{margin:'16px 0 8px'}}>{st.name}, {st.count} pages</h3><div className="scroll"><table className="t"><thead><tr><th>Question</th><th>Answer</th><th>Page</th><th>Check</th></tr></thead><tbody>{st.rows.map(r=>{const[l,c]=ST[r.check.status],a=r.answer;return<tr key={r.id}><td>{LAB[r.id]}</td><td>{a?.found===false||!a?'Not found in the pages it read':a.answer}</td><td>{a?.page&&a.found!==false?<P ns={[r.check.foundOn||a.page]}/>:''}</td><td><span className={'st '+c}>{l}</span><div className="mark">{r.check.why}</div></td></tr>})}</tbody></table></div><p className="mark">A check confirms the words are on the page. It does not prove the answer is right, so a person should still review it.</p></>}
-    {!st.rows&&!st.msg&&st.hits&&<><div className="note"><b>AI reading is turned off on this site.</b> The page finder still works. These are the pages most likely to answer each question.</div><h3 style={{margin:'16px 0 8px'}}>{st.name}, {st.count} pages</h3><table className="t"><thead><tr><th>Question</th><th>Pages to read first</th></tr></thead><tbody>{st.hits.map(h=><tr key={h.id}><td>{LAB[h.id]}</td><td>{h.pages.length?<P ns={h.pages}/>:'None found'}</td></tr>)}</tbody></table></>}
+    {!st.rows&&!st.msg&&st.hits&&<><div className="note"><b>Retrieval only.</b> Extraction and verification are off on this public site. See the sample analysis for all three steps.</div><h3 style={{margin:'16px 0 8px'}}>{st.name}, {st.count} pages</h3><table className="t"><thead><tr><th>Question</th><th>Pages to read first</th></tr></thead><tbody>{st.hits.map(h=><tr key={h.id}><td>{LAB[h.id]}</td><td>{h.pages.length?<P ns={h.pages}/>:'None found'}</td></tr>)}</tbody></table></>}
     {view&&<div style={{marginTop:16}}><div className="top"><h3>Page {view}</h3><Button appearance="transparent" onClick={()=>setView(null)}>Hide page</Button></div><div className="page"><canvas ref={cv} aria-label={`Page ${view} of the document`}/></div></div>}
-  </DialogContent><DialogCloseButton onClick={close} aria-label="Close"/></Dialog>}
+  </>}</DialogContent><DialogCloseButton onClick={close} aria-label="Close"/></Dialog>}
