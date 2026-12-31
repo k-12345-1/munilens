@@ -1,0 +1,1173 @@
+{
+ "docs": {
+  "os": {
+   "id": "os",
+   "name": "Official Statement",
+   "date": "September 30, 2026",
+   "url": "https://stanfordhealthcare.org/content/dam/SHC/about-us/bondholder-information/docs/19.-Official-Statement.pdf",
+   "pages": 264
+  },
+  "fs": {
+   "id": "fs",
+   "name": "FY2026 Audited Financial Statements",
+   "date": "August 31, 2026",
+   "url": "https://stanfordhealthcare.org/content/dam/SHC/about-us/bondholder-information/docs/FY-26-SHC-Audited-FS.pdf",
+   "pages": 47
+  },
+  "pr": {
+   "id": "pr",
+   "name": "CHFFA Financing Proposal",
+   "date": "September 24, 2026",
+   "url": "https://www.treasurer.ca.gov/sites/default/files/chffa/475.pdf",
+   "pages": 19
+  }
+ },
+ "facts": {
+  "terms_a": {
+   "id": "terms_a",
+   "doc": "os",
+   "page": 2,
+   "printed": "inside cover",
+   "label": "Series A terms",
+   "value": "$300,000,000, 5.00% coupon, 3.99% yield, price 104.193",
+   "quotes": [
+    "$300,000,000",
+    "13032U7Y8",
+    "104.193"
+   ],
+   "hl": [
+    [
+     0.455,
+     0.2087,
+     0.09,
+     0.0175
+    ],
+    [
+     0.3337,
+     0.2918,
+     0.09,
+     0.017
+    ],
+    [
+     0.7996,
+     0.2918,
+     0.0808,
+     0.017
+    ],
+    [
+     0.7,
+     0.2918,
+     0.0532,
+     0.017
+    ]
+   ]
+  },
+  "terms_b": {
+   "id": "terms_b",
+   "doc": "os",
+   "page": 2,
+   "printed": "inside cover",
+   "label": "Series B terms",
+   "value": "$178,035,000, 5.00% coupon, 4.26% yield, price 105.272",
+   "quotes": [
+    "$178,035,000",
+    "13032U7Z5",
+    "105.272"
+   ],
+   "hl": [
+    [
+     0.455,
+     0.3838,
+     0.09,
+     0.0175
+    ],
+    [
+     0.3353,
+     0.467,
+     0.09,
+     0.017
+    ],
+    [
+     0.8035,
+     0.467,
+     0.079,
+     0.017
+    ],
+    [
+     0.6991,
+     0.467,
+     0.0532,
+     0.017
+    ]
+   ]
+  },
+  "priced_call": {
+   "id": "priced_call",
+   "doc": "os",
+   "page": 2,
+   "printed": "inside cover",
+   "label": "Pricing basis",
+   "value": "Priced to call at par on May 15, 2031 (A) and May 15, 2035 (B)",
+   "quotes": [
+    "Priced to call at par on the optional redemption date of May 15, 2031",
+    "Priced to call at par on the optional redemption date of May 15, 2035"
+   ],
+   "hl": [
+    [
+     0.1765,
+     0.7951,
+     0.3615,
+     0.0136
+    ],
+    [
+     0.1765,
+     0.8077,
+     0.3615,
+     0.0136
+    ]
+   ]
+  },
+  "basis": {
+   "id": "basis",
+   "doc": "os",
+   "page": 11,
+   "printed": "5",
+   "label": "Interest basis",
+   "value": "360-day year of twelve 30-day months, paid February 15 and August 15 from February 15, 2027",
+   "quotes": [
+    "Interest will be computed on the basis of a 360-day year consisting of",
+    "twelve 30-day months",
+    "payable on February 15 and August 15 of each year, commencing February 15, 2027"
+   ],
+   "hl": [
+    [
+     0.3831,
+     0.8003,
+     0.4993,
+     0.0187
+    ],
+    [
+     0.1176,
+     0.8179,
+     0.1598,
+     0.0187
+    ],
+    [
+     0.2826,
+     0.7825,
+     0.5998,
+     0.0187
+    ]
+   ]
+  },
+  "max_mat": {
+   "id": "max_mat",
+   "doc": "os",
+   "page": 11,
+   "printed": "5",
+   "label": "Latest possible maturity",
+   "value": "August 15, 2066",
+   "quotes": [
+    "maximum maturity date for the Extendable Maturity Bonds, which is August 15, 2066"
+   ],
+   "hl": [
+    [
+     0.1176,
+     0.6942,
+     0.644,
+     0.0187
+    ]
+   ]
+  },
+  "extend": {
+   "id": "extend",
+   "doc": "os",
+   "page": 12,
+   "printed": "6",
+   "label": "Extension option",
+   "value": "Only with a conversion, at Stanford Health Care’s option",
+   "quotes": [
+    "such Conversion, the Final Maturity Date thereof may be extended, at the option of the Corporation",
+    "provided, however, that no Final Maturity Date may be extended beyond the Maximum Maturity Date"
+   ],
+   "hl": [
+    [
+     0.1176,
+     0.1967,
+     0.7598,
+     0.0187
+    ],
+    [
+     0.1176,
+     0.2144,
+     0.7363,
+     0.0187
+    ]
+   ]
+  },
+  "call": {
+   "id": "call",
+   "doc": "os",
+   "page": 13,
+   "printed": "7",
+   "label": "Optional redemption",
+   "value": "At par on or after May 15, 2031 (A) and May 15, 2035 (B)",
+   "quotes": [
+    "any date on and after May 15, 2031, at a Redemption Price equal to the principal",
+    "any date on and after May 15, 2035, at a Redemption Price equal to the principal amount thereof"
+   ],
+   "hl": [
+    [
+     0.2694,
+     0.2144,
+     0.6131,
+     0.0187
+    ],
+    [
+     0.1177,
+     0.3558,
+     0.724,
+     0.0187
+    ]
+   ]
+  },
+  "cond1": {
+   "id": "cond1",
+   "doc": "os",
+   "page": 15,
+   "printed": "9",
+   "label": "Conversion conditions",
+   "value": "Bond counsel opinion, plus enough remarketing proceeds to buy the bonds",
+   "quotes": [
+    "A Conversion and mandatory tender and, if applicable, an extension of the Final Maturity Date in",
+    "connection with a Conversion, will not occur unless the following conditions are satisfied",
+    "Opinion of Bond Counsel will be delivered with respect to such Conversion",
+    "proceeds available on the Conversion Date will not be less than the amount required to purchase all of such"
+   ],
+   "hl": [
+    [
+     0.1765,
+     0.8204,
+     0.7058,
+     0.0187
+    ],
+    [
+     0.1177,
+     0.8382,
+     0.6486,
+     0.0187
+    ],
+    [
+     0.1176,
+     0.8558,
+     0.5805,
+     0.0187
+    ],
+    [
+     0.1176,
+     0.8735,
+     0.7649,
+     0.0187
+    ]
+   ]
+  },
+  "cond2": {
+   "id": "cond2",
+   "doc": "os",
+   "page": 16,
+   "printed": "10",
+   "label": "If a condition is not met",
+   "value": "No tender. The bonds keep their rate and maturity",
+   "quotes": [
+    "satisfied for the Conversion of the Interest Rate Period on the Bonds, there will be no mandatory tender",
+    "and the Bonds will continue to bear interest at the respective Initial Fixed Rate and with the same respective"
+   ],
+   "hl": [
+    [
+     0.1176,
+     0.5856,
+     0.7603,
+     0.0187
+    ],
+    [
+     0.4464,
+     0.4619,
+     0.4405,
+     0.0187
+    ],
+    [
+     0.1176,
+     0.4795,
+     0.3405,
+     0.0187
+    ],
+    [
+     0.1176,
+     0.6033,
+     0.7647,
+     0.0187
+    ]
+   ]
+  },
+  "cp_plan": {
+   "id": "cp_plan",
+   "doc": "os",
+   "page": 24,
+   "printed": "18",
+   "label": "Commercial paper plan",
+   "value": "Limit of $650,000,000 across the combined program",
+   "quotes": [
+    "limited to $650,000,000 in principal amount outstanding at any time",
+    "the Corporation anticipates upsizing both"
+   ],
+   "hl": [
+    [
+     0.1176,
+     0.8053,
+     0.4906,
+     0.0187
+    ],
+    [
+     0.5882,
+     0.77,
+     0.2942,
+     0.0187
+    ]
+   ]
+  },
+  "cp_noplan": {
+   "id": "cp_noplan",
+   "doc": "os",
+   "page": 25,
+   "printed": "19",
+   "label": "Plans to issue notes",
+   "value": "None at the time of the offering",
+   "quotes": [
+    "The Corporation currently does not have plans to issue notes under the SHC"
+   ],
+   "hl": [
+    [
+     0.3248,
+     0.0907,
+     0.5576,
+     0.0187
+    ]
+   ]
+  },
+  "sources": {
+   "id": "sources",
+   "doc": "os",
+   "page": 25,
+   "printed": "19",
+   "label": "Sources and uses",
+   "value": "$478,035,000 par plus $21,965,005 premium",
+   "quotes": [
+    "478,035,000",
+    "21,965,005",
+    "$300,000,005",
+    "Refinancing of 2023 Notes",
+    "3,188,269"
+   ],
+   "hl": [
+    [
+     0.7345,
+     0.3244,
+     0.0817,
+     0.017
+    ],
+    [
+     0.7426,
+     0.3389,
+     0.0736,
+     0.017
+    ],
+    [
+     0.7263,
+     0.4096,
+     0.09,
+     0.017
+    ],
+    [
+     0.2043,
+     0.4241,
+     0.1766,
+     0.017
+    ],
+    [
+     0.7508,
+     0.3534,
+     0.0654,
+     0.017
+    ],
+    [
+     0.7508,
+     0.4387,
+     0.0654,
+     0.017
+    ]
+   ]
+  },
+  "ratings": {
+   "id": "ratings",
+   "doc": "os",
+   "page": 79,
+   "printed": "73",
+   "label": "Final ratings",
+   "value": "Moody’s Aa2, S&P AA, Fitch AA, all with stable outlooks",
+   "quotes": [
+    "municipal bond ratings of",
+    "Moody’s Investors Service, S&P Global Ratings and Fitch Ratings have assigned long-term"
+   ],
+   "hl": [
+    [
+     0.1176,
+     0.8129,
+     0.1933,
+     0.0187
+    ],
+    [
+     0.1765,
+     0.7951,
+     0.0695,
+     0.0187
+    ],
+    [
+     0.2501,
+     0.7951,
+     0.0702,
+     0.0187
+    ],
+    [
+     0.3244,
+     0.7951,
+     0.0629,
+     0.0187
+    ],
+    [
+     0.3915,
+     0.7951,
+     0.0384,
+     0.0187
+    ],
+    [
+     0.4341,
+     0.7951,
+     0.0533,
+     0.0187
+    ],
+    [
+     0.4915,
+     0.7951,
+     0.0594,
+     0.0187
+    ],
+    [
+     0.5551,
+     0.7951,
+     0.0305,
+     0.0187
+    ],
+    [
+     0.5897,
+     0.7951,
+     0.0413,
+     0.0187
+    ],
+    [
+     0.6352,
+     0.7951,
+     0.0594,
+     0.0187
+    ],
+    [
+     0.6987,
+     0.7951,
+     0.0384,
+     0.0187
+    ],
+    [
+     0.7413,
+     0.7951,
+     0.0663,
+     0.0187
+    ],
+    [
+     0.8117,
+     0.7951,
+     0.0707,
+     0.0187
+    ]
+   ]
+  },
+  "uw": {
+   "id": "uw",
+   "doc": "os",
+   "page": 80,
+   "printed": "74",
+   "label": "Purchase price and compensation",
+   "value": "$312,579,000.00 and $187,421,005.20, with compensation of $863,070.73 and $556,698.06",
+   "quotes": [
+    "$312,579,000.00",
+    "$187,421,005.20",
+    "$863,070.73",
+    "$556,698.06"
+   ],
+   "hl": [
+    [
+     0.4318,
+     0.4189,
+     0.1214,
+     0.0187
+    ],
+    [
+     0.1762,
+     0.4543,
+     0.1215,
+     0.0187
+    ],
+    [
+     0.1177,
+     0.4897,
+     0.09,
+     0.0187
+    ],
+    [
+     0.5458,
+     0.4897,
+     0.09,
+     0.0187
+    ]
+   ]
+  },
+  "jpm": {
+   "id": "jpm",
+   "doc": "os",
+   "page": 80,
+   "printed": "74",
+   "label": "J.P. Morgan’s role",
+   "value": "J.P. Morgan Securities LLC is one of the underwriters",
+   "quotes": [
+    "J.P. Morgan Securities LLC"
+   ],
+   "hl": [
+    [
+     0.1765,
+     0.5956,
+     0.2058,
+     0.0187
+    ]
+   ]
+  },
+  "debt": {
+   "id": "debt",
+   "doc": "fs",
+   "page": 27,
+   "printed": "25",
+   "label": "Debt at August 31, 2026",
+   "value": "$2,866,120 thousand in principal",
+   "quotes": [
+    "Total principal amounts",
+    "2,866,120"
+   ],
+   "hl": [
+    [
+     0.1986,
+     0.4383,
+     0.1059,
+     0.0115
+    ],
+    [
+     0.7351,
+     0.4383,
+     0.0493,
+     0.0115
+    ],
+    [
+     0.6368,
+     0.7483,
+     0.0727,
+     0.0173
+    ]
+   ]
+  },
+  "cp_out": {
+   "id": "cp_out",
+   "doc": "fs",
+   "page": 28,
+   "printed": "26",
+   "label": "Commercial paper outstanding",
+   "value": "$200,000 thousand at August 31, 2026",
+   "quotes": [
+    "As of August 31, 2026 and 2025, $200,000 and $0 were outstanding, respectively"
+   ],
+   "hl": [
+    [
+     0.2798,
+     0.2721,
+     0.5979,
+     0.0173
+    ]
+   ]
+  },
+  "sched": {
+   "id": "sched",
+   "doc": "fs",
+   "page": 28,
+   "printed": "26",
+   "label": "Principal payment schedule",
+   "value": "$324,530 thousand in FY2030 and $225,715 thousand in FY2031",
+   "quotes": [
+    "324,530",
+    "225,715",
+    "commercial paper outstanding at August 31, 2026 that was subsequently refinanced through the"
+   ],
+   "hl": [
+    [
+     0.3704,
+     0.7187,
+     0.0543,
+     0.0152
+    ],
+    [
+     0.6898,
+     0.7187,
+     0.0543,
+     0.0152
+    ],
+    [
+     0.3704,
+     0.7361,
+     0.0543,
+     0.0152
+    ],
+    [
+     0.6898,
+     0.7361,
+     0.0543,
+     0.0152
+    ],
+    [
+     0.1765,
+     0.8333,
+     0.7058,
+     0.0173
+    ]
+   ]
+  },
+  "issued": {
+   "id": "issued",
+   "doc": "fs",
+   "page": 41,
+   "printed": "39",
+   "label": "Bonds issued after year-end",
+   "value": "October 13, 2026, at $300,000 and $178,035 thousand",
+   "quotes": [
+    "On October 13, 2026, CHFFA, on behalf of SHC, issued its 2026 Series A and 2026 Series B",
+    "Revenue Bonds with principal amounts of $300,000 and $178,035"
+   ],
+   "hl": [
+    [
+     0.1765,
+     0.1867,
+     0.7059,
+     0.0141
+    ],
+    [
+     0.1765,
+     0.2012,
+     0.4844,
+     0.0141
+    ]
+   ]
+  },
+  "cp_repay": {
+   "id": "cp_repay",
+   "doc": "fs",
+   "page": 41,
+   "printed": "39",
+   "label": "Commercial paper repayment",
+   "value": "$200,000 thousand from Series A and Series B proceeds",
+   "quotes": [
+    "$200,000 of 2026 Series A and 2026 Series B proceeds were deposited with the commercial",
+    "paper issuing and paying agent to repay the outstanding tax-exempt commercial paper as the"
+   ],
+   "hl": [
+    [
+     0.1765,
+     0.2448,
+     0.7058,
+     0.0141
+    ],
+    [
+     0.1765,
+     0.2592,
+     0.7059,
+     0.0141
+    ]
+   ]
+  },
+  "cp_up": {
+   "id": "cp_up",
+   "doc": "fs",
+   "page": 41,
+   "printed": "39",
+   "label": "Commercial paper limit",
+   "value": "Raised from $350,000 to $650,000 thousand on November 5, 2026",
+   "quotes": [
+    "Effective November 5, 2026, SHC combined its tax-exempt and taxable commercial paper",
+    "from $350,000 to $650,000"
+   ],
+   "hl": [
+    [
+     0.1765,
+     0.3173,
+     0.0674,
+     0.0141
+    ],
+    [
+     0.2488,
+     0.3173,
+     0.0799,
+     0.0141
+    ],
+    [
+     0.3336,
+     0.3173,
+     0.0182,
+     0.0141
+    ],
+    [
+     0.3569,
+     0.3173,
+     0.0454,
+     0.0141
+    ],
+    [
+     0.4074,
+     0.3173,
+     0.0391,
+     0.0141
+    ],
+    [
+     0.4515,
+     0.3173,
+     0.0755,
+     0.0141
+    ],
+    [
+     0.532,
+     0.3173,
+     0.0209,
+     0.0141
+    ],
+    [
+     0.5578,
+     0.3173,
+     0.0854,
+     0.0141
+    ],
+    [
+     0.6483,
+     0.3173,
+     0.0318,
+     0.0141
+    ],
+    [
+     0.6851,
+     0.3173,
+     0.0573,
+     0.0141
+    ],
+    [
+     0.7474,
+     0.3173,
+     0.0881,
+     0.0141
+    ],
+    [
+     0.8406,
+     0.3173,
+     0.0418,
+     0.0141
+    ],
+    [
+     0.1765,
+     0.3464,
+     0.1974,
+     0.0141
+    ]
+   ]
+  },
+  "land": {
+   "id": "land",
+   "doc": "fs",
+   "page": 41,
+   "printed": "39",
+   "label": "Property purchase",
+   "value": "$291,386 thousand on September 1, 2026",
+   "quotes": [
+    "On September 1, 2026, SHC completed the acquisition of certain land and buildings from the",
+    "University for an aggregate purchase price of $291,386"
+   ],
+   "hl": [
+    [
+     0.1765,
+     0.3899,
+     0.706,
+     0.0141
+    ],
+    [
+     0.1765,
+     0.4045,
+     0.4029,
+     0.0141
+    ]
+   ]
+  },
+  "cash": {
+   "id": "cash",
+   "doc": "fs",
+   "page": 5,
+   "printed": "3",
+   "label": "Cash and cash equivalents",
+   "value": "$691,641 thousand at August 31, 2026",
+   "quotes": [
+    "Cash and cash equivalents",
+    "691,641"
+   ],
+   "hl": [
+    [
+     0.1442,
+     0.1807,
+     0.1816,
+     0.0163
+    ],
+    [
+     0.689,
+     0.1807,
+     0.0562,
+     0.0163
+    ]
+   ]
+  },
+  "liq": {
+   "id": "liq",
+   "doc": "fs",
+   "page": 13,
+   "printed": "11",
+   "label": "Liquidity available within one year",
+   "value": "$5,664,731 thousand",
+   "quotes": [
+    "Total financial assets and liquidity resources available within one year",
+    "5,664,731"
+   ],
+   "hl": [
+    [
+     0.1795,
+     0.36,
+     0.4026,
+     0.0126
+    ],
+    [
+     0.7198,
+     0.36,
+     0.0575,
+     0.0126
+    ]
+   ]
+  },
+  "capex": {
+   "id": "capex",
+   "doc": "os",
+   "page": 109,
+   "printed": "A-21",
+   "label": "Capital plan",
+   "value": "About $3.3 billion through fiscal year 2029, partly from borrowing",
+   "quotes": [
+    "Management estimates total expenditures for additional on-campus capital improvements related",
+    "$3.3 billion through fiscal year 2029, which is expected to be funded through a combination of cash from",
+    "operations, philanthropy, and borrowing. On-campus projects"
+   ],
+   "hl": [
+    [
+     0.1765,
+     0.6669,
+     0.7058,
+     0.0153
+    ],
+    [
+     0.1177,
+     0.6989,
+     0.7649,
+     0.0153
+    ],
+    [
+     0.1177,
+     0.7148,
+     0.4597,
+     0.0153
+    ]
+   ]
+  },
+  "smcc": {
+   "id": "smcc",
+   "doc": "os",
+   "page": 109,
+   "printed": "A-21",
+   "label": "Cancer center",
+   "value": "About $5.0 billion, with the first phase expected in 2037",
+   "quotes": [
+    "to go live in 2037. The total cost for the entire SMCC Project is currently estimated to be approximately",
+    "$5.0 billion, funded through a combination of cash from operations, philanthropy, and borrowing"
+   ],
+   "hl": [
+    [
+     0.1177,
+     0.2847,
+     0.7648,
+     0.0153
+    ],
+    [
+     0.1177,
+     0.3006,
+     0.6887,
+     0.0153
+    ]
+   ]
+  },
+  "nofac": {
+   "id": "nofac",
+   "doc": "os",
+   "page": 1,
+   "printed": "cover",
+   "label": "Outside credit support",
+   "value": "None at issuance",
+   "quotes": [
+    "Upon their issuance, neither Series of the Bonds will be secured by a Credit Facility or Liquidity Facility"
+   ],
+   "hl": [
+    [
+     0.1176,
+     0.4999,
+     0.5726,
+     0.0101
+    ]
+   ]
+  },
+  "taxable": {
+   "id": "taxable",
+   "doc": "fs",
+   "page": 27,
+   "printed": "25",
+   "label": "2020 taxable bonds",
+   "value": "$300,000 thousand due in fiscal 2030",
+   "quotes": [
+    "2020 Series Bonds",
+    "3.31%"
+   ],
+   "hl": [
+    [
+     0.1787,
+     0.3457,
+     0.0924,
+     0.0115
+    ],
+    [
+     0.6483,
+     0.3457,
+     0.0314,
+     0.0115
+    ]
+   ]
+  },
+  "pr_uw": {
+   "id": "pr_uw",
+   "doc": "pr",
+   "page": 14,
+   "printed": "13",
+   "label": "Underwriters",
+   "value": "Goldman Sachs & Co. LLC and J.P. Morgan Securities LLC",
+   "quotes": [
+    "Goldman Sachs & Co. LLC",
+    "J.P. Morgan Securities LLC"
+   ],
+   "hl": [
+    [
+     0.472,
+     0.4483,
+     0.2184,
+     0.0204
+    ],
+    [
+     0.472,
+     0.4658,
+     0.2195,
+     0.0204
+    ]
+   ]
+  },
+  "dscr": {
+   "id": "dscr",
+   "doc": "pr",
+   "page": 5,
+   "printed": "4",
+   "label": "Debt service coverage requirement",
+   "value": "1.10x",
+   "quotes": [
+    "Obligated Group maintain, subject to the terms thereof, a Debt Service Coverage Ratio of",
+    "1.10x"
+   ],
+   "hl": [
+    [
+     0.1412,
+     0.2912,
+     0.7295,
+     0.0204
+    ],
+    [
+     0.1412,
+     0.3086,
+     0.0441,
+     0.0204
+    ]
+   ]
+  },
+  "ask": {
+   "id": "ask",
+   "doc": "pr",
+   "page": 1,
+   "printed": "executive summary",
+   "label": "Amount requested",
+   "value": "$500,000,000, for a term of up to 40 years",
+   "quotes": [
+    "Amount Requested:",
+    "Up to 40 years"
+   ],
+   "hl": [
+    [
+     0.5767,
+     0.0875,
+     0.1602,
+     0.0201
+    ],
+    [
+     0.7516,
+     0.1044,
+     0.1103,
+     0.0196
+    ]
+   ]
+  },
+  "exp_rating": {
+   "id": "exp_rating",
+   "doc": "pr",
+   "page": 1,
+   "printed": "executive summary",
+   "label": "Expected ratings",
+   "value": "Moody’s Aa2, S&P AA-, Fitch AA",
+   "quotes": [
+    "Expected Credit Rating:",
+    "Aa2/AA-/AA; Moody’s/S&P/Fitch"
+   ],
+   "hl": [
+    [
+     0.1802,
+     0.5178,
+     0.1965,
+     0.0201
+    ],
+    [
+     0.3986,
+     0.5181,
+     0.2647,
+     0.0196
+    ]
+   ]
+  },
+  "pr_cp": {
+   "id": "pr_cp",
+   "doc": "pr",
+   "page": 2,
+   "printed": "1",
+   "label": "Commercial paper to repay",
+   "value": "$200,000,000, issued in August 2026",
+   "quotes": [
+    "also be used to reimburse $200,000,000 in short-term tax-exempt commercial paper that was",
+    "issued in August 2026"
+   ],
+   "hl": [
+    [
+     0.1412,
+     0.2668,
+     0.7292,
+     0.0204
+    ],
+    [
+     0.1412,
+     0.2842,
+     0.1767,
+     0.0204
+    ]
+   ]
+  },
+  "pr_cost": {
+   "id": "pr_cost",
+   "doc": "pr",
+   "page": 3,
+   "printed": "2",
+   "label": "Estimated financing costs",
+   "value": "$3,353,737, including a $1,545,077 underwriter’s discount",
+   "quotes": [
+    "3,353,737",
+    "1,545,077",
+    "1,808,660"
+   ],
+   "hl": [
+    [
+     0.7908,
+     0.3188,
+     0.0784,
+     0.021
+    ],
+    [
+     0.6069,
+     0.3615,
+     0.0784,
+     0.0204
+    ],
+    [
+     0.6069,
+     0.3441,
+     0.0784,
+     0.0204
+    ]
+   ]
+  },
+  "cancer": {
+   "id": "cancer",
+   "doc": "pr",
+   "page": 3,
+   "printed": "2",
+   "label": "Cancer center",
+   "value": "Construction expected to begin in 2030, at a total cost of $5 billion",
+   "quotes": [
+    "Construction is expected to begin in 2030 and the center to open in 2037",
+    "with a total expected cost of $5 billion"
+   ],
+   "hl": [
+    [
+     0.1896,
+     0.2615,
+     0.5618,
+     0.0204
+    ],
+    [
+     0.1412,
+     0.2789,
+     0.3012,
+     0.0204
+    ]
+   ]
+  }
+ }
+}
