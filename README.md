@@ -1,2 +1,46 @@
-# munilens
-A prototype for public finance bankers. Three public bond documents, one brief, and a source page for every fact.
+# MuniLens
+
+A prototype for public finance bankers. It takes one real hospital bond sale, compares its three public documents, and shows what changed, what to ask the client, and the exact page behind every fact.
+
+**Deal:** Stanford Health Care, California Health Facilities Financing Authority Revenue Bonds, 2026 Series A and B.
+
+## What it does
+
+- **Coverage Brief:** six points to know, five questions for the client, and principal due by year. You can edit it and export it as a PDF.
+- **Transaction Review:** the proposal, official statement, and audit side by side, plus a price calculator that matches both published prices to three decimals.
+- **Validation:** how the AI did on 41 questions with known answers, and which mistakes the code check catches and misses.
+- **Analyze a new document:** finds the pages most likely to answer ten common questions in any readable bond PDF, on your own device.
+
+## How it works
+
+1. A search picks the pages most likely to hold an answer.
+2. An AI reads those pages and gives an answer with an exact quote.
+3. Plain code checks that the quote is on the page and the number matches. It does not judge meaning, so a person still reviews it.
+4. Plain code does all of the pricing math.
+
+## Test results, December 31, 2026
+
+| Test | Result |
+| --- | --- |
+| Bond prices | 2 of 2 match exactly |
+| Finding facts | 28 to 30 of 31, depending on the set-up |
+| Questions the documents cannot answer | 0 of 4 answers made up, in every set-up |
+| Harder questions with math across documents | 8 and 6 of 10 |
+| Planted copying mistakes caught by code | 127 of 127 |
+| A real number used for the wrong question, caught by code | 0 of 20 |
+
+This is a small test on one deal. The saved answers are in `src/data/runs.json`.
+
+## Run it
+
+```
+npm install
+npm run dev
+npm test
+```
+
+AI reading of new documents is off by default. To turn it on, set `ANTHROPIC_API_KEY` and `MUNILENS_UPLOADS=on` on the server. The key never reaches the browser.
+
+## Notes
+
+Built by Katie Robinson with React, the open-source Salt Design System, and help from an AI assistant. It uses only public documents. It is independent, and it is not affiliated with or approved by JPMorganChase or Stanford Health Care. It is not financial advice.
