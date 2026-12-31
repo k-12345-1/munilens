@@ -18,6 +18,8 @@ A prototype for public finance bankers. It takes one real hospital bond sale, co
 3. Plain code checks that the quote is on the page and the number matches. It does not judge meaning, so a person still reviews it.
 4. Plain code does all of the pricing math.
 
+The opening picture is also a chart. Each window in the five front buildings is $1 million of principal due. `scene/towers.py` renders it in Blender.
+
 ## Test results, December 31, 2026
 
 | Test | Result |
