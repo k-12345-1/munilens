@@ -25,7 +25,7 @@ export default function App(){
     <header className="bar"><div className="wrap"><div className="brand">MuniLens<span>An independent prototype by Katie Robinson</span></div>
       <div className="nav" role="tablist" aria-label="Sections" onKeyDown={keys}>{TABS.map(([k,l])=><button key={k} id={'tab-'+k} role="tab" aria-selected={tab===k} aria-controls="panel" tabIndex={tab===k?0:-1} onClick={()=>go(k)}>{l}</button>)}</div>
       <Button className="cta" sentiment="accented" onClick={()=>setUp(true)}>Analyze a new document <Arrow/></Button></div></header>
-    {tab==='brief'?<Skyline open={()=>setOpen('sched')}/>:<div className="deal"><div className="wrap"><h1>{tab==='review'?'Transaction Review':'Validation'}</h1><p className="sub">{tab==='review'?'What changed? The same bond sale is described in three documents. Most of it lines up. One item does not.':'Can you trust it? The AI is good at finding facts and weaker at math. So code does the math, and a person checks the rest.'}</p></div></div>}
+    {tab==='brief'?<Skyline open={()=>setOpen('sched')}/>:<div className="deal"><div className="wrap"><h1>{tab==='review'?'Transaction Review':'Validation'}</h1></div></div>}
     {tab==='brief'&&<dl className="figs wrap"><div><dt>Borrowed</dt><dd>$478.0M</dd></div><div><dt>Raised, because buyers paid extra</dt><dd>$500.0M</dd></div><div><dt>Interest rate</dt><dd>5.00%</dd></div><div><dt>Due</dt><dd>2031 and 2035</dd></div></dl>}
     <main id="panel" role="tabpanel" aria-labelledby={'tab-'+tab}>
       {tab==='brief'&&<Brief{...{saved,save}}/>}
