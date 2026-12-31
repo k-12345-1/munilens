@@ -26,6 +26,11 @@ export function actual({coupon,yld,settle,redeem,rv=100,firstPay='2027-02-15'}){
 export const SERIES={
   A:{id:'A',principal:300000000,coupon:5,yld:3.99,settle:'2026-10-13',call:'2031-05-15',maturity:'2031-08-15',published:104.193,cusip:'13032U7Y8'},
   B:{id:'B',principal:178035000,coupon:5,yld:4.26,settle:'2026-10-13',call:'2035-05-15',maturity:'2035-08-15',published:105.272,cusip:'13032U7Z5'}};
+/** Municipal convention: a callable bond is priced to whichever gives the lower price, its call or its maturity. The calculator and the sensitivity table both use this. */
+export function convention(s,yld,settle=s.settle){
+  const f=(redeem)=>standard({coupon:s.coupon,yld,settle,redeem}).price,call=f(s.call),maturity=f(s.maturity),to=call<=maturity?'call':'maturity';
+  return{call,maturity,to,applied:Math.min(call,maturity)};
+}
 /* Fiscal year ends August 31. Amounts in thousands of dollars, from the audit and the official statement. */
 export const DEBT={schedule:{2027:21255,2028:22300,2029:23375,2030:324530,2031:225715},total:2866120,cpRepaid:200000,A:300000,B:178035};
 export function proForma(d=DEBT){
