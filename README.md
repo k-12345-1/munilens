@@ -9,7 +9,7 @@ A prototype for public finance bankers. It takes one real hospital bond sale, co
 - **Coverage Brief:** six key developments, five client discussion priorities, and pro forma principal by fiscal year as a skyline, chart, or table. You can edit it and export it as a PDF.
 - **Transaction Review:** the proposal, official statement, and audit side by side, plus a pricing check that matches both published prices to three decimals, and a yield sensitivity table.
 - **Validation:** how the AI did on 41 questions with known answers, and which mistakes the code check catches and misses.
-- **Analyze a new document:** finds the pages most likely to answer ten common questions in any readable bond PDF, on your own device.
+- **Analyze a document:** replays a recorded AI run with its evidence, or finds the pages most likely to answer ten common questions in any readable bond PDF, on your own device.
 
 ## How it works
 
@@ -19,6 +19,8 @@ A prototype for public finance bankers. It takes one real hospital bond sale, co
 4. Plain code does all of the pricing math.
 
 The opening picture is also a chart. Each window in the five front buildings is $1 million of principal due. `scene/towers.py` renders it in Blender.
+
+See the [product specification](public/MuniLens-Product-Specification.pdf) for requirements, architecture, evaluation, and controls.
 
 ## Test results, December 31, 2026
 
