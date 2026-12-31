@@ -13,6 +13,7 @@ export default function App(){
   const[open,setOpen]=useState(null),[saved,setSaved]=useState(load),[up,setUp]=useState(false),[ai,setAi]=useState(null);
   useEffect(()=>{connect().then(setAi)},[]);
   useEffect(()=>{const h=()=>{const t=location.hash.slice(1);if(['brief','review','validation'].includes(t))setTab(t)};addEventListener('hashchange',h);return()=>removeEventListener('hashchange',h)},[]);
+  useEffect(()=>{document.title=`${{brief:'Coverage Brief',review:'Transaction Review',validation:'Validation'}[tab]} | MuniLens`},[tab]);
   const save=(p)=>setSaved(s=>{const n={...s,...p};try{localStorage.setItem(KEY,JSON.stringify(n))}catch{}return n});
   const go=(t)=>{setTab(t);history.replaceState(null,'','#'+t);scrollTo(0,0)};
   const marks=saved.marks||{};
@@ -24,19 +25,18 @@ export default function App(){
     <header className="bar"><div className="wrap"><div className="brand">MuniLens<span>An independent prototype by Katie Robinson</span></div>
       <div className="nav" role="tablist" aria-label="Sections" onKeyDown={keys}>{TABS.map(([k,l])=><button key={k} id={'tab-'+k} role="tab" aria-selected={tab===k} aria-controls="panel" tabIndex={tab===k?0:-1} onClick={()=>go(k)}>{l}</button>)}</div>
       <Button className="cta" sentiment="accented" onClick={()=>setUp(true)}>Analyze a new document <Arrow/></Button></div></header>
-    {tab==='brief'?<Skyline open={()=>setOpen('sched')}/>:<div className="deal"><div className="wrap"><h1>{tab==='review'?'What changed':'Can you trust it?'}</h1><p className="sub">{tab==='review'?'The same bond sale, described in three documents. Most of it lines up. One item does not.':'The AI is good at finding facts and weaker at math. So code does the math, and a person checks the rest.'}</p></div></div>}
+    {tab==='brief'?<Skyline open={()=>setOpen('sched')}/>:<div className="deal"><div className="wrap"><h1>{tab==='review'?'Transaction Review':'Validation'}</h1><p className="sub">{tab==='review'?'What changed? The same bond sale is described in three documents. Most of it lines up. One item does not.':'Can you trust it? The AI is good at finding facts and weaker at math. So code does the math, and a person checks the rest.'}</p></div></div>}
     {tab==='brief'&&<dl className="figs wrap"><div><dt>Borrowed</dt><dd>$478.0M</dd></div><div><dt>Raised, because buyers paid extra</dt><dd>$500.0M</dd></div><div><dt>Interest rate</dt><dd>5.00%</dd></div><div><dt>Due</dt><dd>2031 and 2035</dd></div></dl>}
     <main id="panel" role="tabpanel" aria-labelledby={'tab-'+tab}>
       {tab==='brief'&&<Brief{...{saved,save}}/>}
       {tab==='review'&&<Review{...{setOpen}}/>}
       {tab==='validation'&&<Validation ai={ai}/>}
     </main>
-    <footer><div className="wrap">Independent prototype by Katie Robinson, built with the open-source Salt Design System. It uses only public documents. The brief was drafted with an AI assistant, and each fact links to its source page. It is not affiliated with or approved by JPMorganChase or Stanford Health Care, and it is not financial advice.</div></footer>
+    <footer><div className="wrap">Independent prototype by Katie Robinson, built with the open-source Salt Design System. It uses only public documents. It is not affiliated with or approved by JPMorganChase or Stanford Health Care, and it is not financial advice.</div></footer>
     <Source id={open} close={()=>setOpen(null)} marks={marks} mark={(id,m)=>{const n={...marks};if(m)n[id]=m;else delete n[id];save({marks:n})}}/>
     <Upload open={up} close={()=>setUp(false)} ai={ai}/>
   </Ctx.Provider>}
 
-const WORDS=[['Principal','The amount borrowed, which has to be paid back.'],['Premium','The extra amount buyers pay when a bond\u2019s interest rate is higher than they need.'],['Coupon','The bond\u2019s fixed interest rate.'],['Yield','The return a buyer really earns, given the price paid.'],['Callable','The borrower can pay the bond off early, from a set date.'],['Commercial paper','Very short-term borrowing, often used as a bridge.'],['Official statement','The document investors read before buying.'],['Remarketing','Selling bonds again to new buyers when current holders give them back.']];
 function Src({ids}){
   const{marks,setOpen}=useContext(Ctx),[all,setAll]=useState(false),list=ids.filter((id,i)=>ids.findIndex(x=>facts[x].doc===facts[id].doc&&facts[x].page===facts[id].page)===i);
   return<div className="srcs">{list.map((id,i)=>{const f=facts[id],m=marks[id];return<button key={id} className={'src'+(i>1&&!all?' extra':'')} onClick={()=>setOpen(id)}>{SHORT[f.doc]}, {where(f)}{m&&<span className={'mark '+(m.s==='flag'?'flag':'')}> ({m.s==='ok'?'approved':m.s==='flag'?'flagged':'corrected'})</span>}</button>})}{list.length>2&&!all&&<button className="src morex noprint" onClick={()=>setAll(true)}>{list.length-2} more</button>}</div>}
@@ -49,8 +49,7 @@ function Brief({saved,save}){
     <section className="beige"><div className="wrap"><div className="top"><div><h2>Five questions to ask</h2><p className="lead">Edit them, add notes, and export the brief.</p></div><div className="noprint btns">
           <Button appearance="bordered" onClick={()=>setEdit(!edit)}>{edit?'Done editing':'Edit brief'}</Button><Button sentiment="accented" onClick={()=>{setEdit(false);setTimeout(()=>print(),50)}}>Export as PDF <Arrow/></Button></div></div>
         <div className="asks">{ASKS.map(a=><div className="ask" key={a.id}>{edit?<textarea className="ed" rows={4} aria-label="Edit question" value={asks[a.id]??a.q} onChange={e=>save({asks:{...asks,[a.id]:e.target.value}})}/>:<h3>{asks[a.id]??a.q}</h3>}<p>{a.why}</p><Src ids={a.src}/></div>)}
-        <div className={'ask'+(notes||edit?'':' noprint')}><h3>Your notes</h3>{edit?<><textarea className="ed" rows={4} aria-label="Your notes" value={notes} onChange={e=>save({notes:e.target.value})}/><Button appearance="transparent" onClick={()=>save({asks:{},notes:''})}>Undo all edits</Button></>:notes?<p style={{whiteSpace:'pre-wrap'}}>{notes}</p>:<><p>Notes stay in this browser.</p><button className="src addnote" onClick={()=>setEdit(true)}>Add a note <Arrow/></button></>}</div></div></div></section>
-    <section className="wrap words noprint"><Fold more="Bond words in plain English" less="Close the word list"><dl className="gloss">{WORDS.map(([w,d])=><div key={w}><dt>{w}</dt><dd>{d}</dd></div>)}</dl></Fold></section></>}
+        <div className={'ask'+(notes||edit?'':' noprint')}><h3>Your notes</h3>{edit?<><textarea className="ed" rows={4} aria-label="Your notes" value={notes} onChange={e=>save({notes:e.target.value})}/><Button appearance="transparent" onClick={()=>save({asks:{},notes:''})}>Undo all edits</Button></>:notes?<p style={{whiteSpace:'pre-wrap'}}>{notes}</p>:<><p>Notes stay in this browser.</p><button className="src addnote" onClick={()=>setEdit(true)}>Add a note <Arrow/></button></>}</div></div></div></section></>}
 const Arrow=()=><span className="arr" aria-hidden="true">→</span>;
 const FragmentRow=({r,max,m})=><><span>FY{r.year}</span><span className="b"><i style={{width:r.audit/max*100+'%'}}/><i style={{width:r.added/max*100+'%'}}/></span><span className="v">{m(r.total)}</span></>;
 
