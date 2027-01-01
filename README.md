@@ -1,6 +1,6 @@
 # MuniLens
 
-A prototype for public finance bankers. It takes one real hospital bond sale, compares its three public documents, and shows what changed, what to ask the client, and the exact page behind every fact.
+I built MuniLens to turn 330 pages of public bond documents into a two-page client brief. It takes one real hospital bond sale, compares its three documents, and shows what changed, what to ask the client, and the exact page behind every fact.
 
 **Deal:** Stanford Health Care, California Health Facilities Financing Authority Revenue Bonds, 2026 Series A and B.
 
@@ -8,7 +8,7 @@ A prototype for public finance bankers. It takes one real hospital bond sale, co
 
 - **Coverage Brief:** six key developments, five client discussion priorities, and pro forma principal by fiscal year as a skyline, chart, or table. You can edit it and export it as a PDF.
 - **Transaction Review:** the proposal, official statement, and audit side by side, plus a pricing check that matches both published prices to three decimals, and a yield sensitivity table.
-- **Validation:** how the AI did on 41 questions with known answers, and which mistakes the code check catches and misses.
+- **Validation:** how the AI did on my 41 questions with known answers, and which mistakes my checks catch and miss.
 - **Analyze a document:** replays a recorded AI run with its evidence, or finds the pages most likely to answer ten common questions in any readable bond PDF, on your own device.
 
 ## How it works
@@ -33,7 +33,7 @@ See the [product specification](public/MuniLens-Product-Specification.pdf) for r
 | Planted copying mistakes caught by code | 127 of 127 |
 | A real number used for the wrong question, caught by code | 0 of 20 |
 
-This is a small test on one deal. The saved answers are in `src/data/runs.json`.
+I ran this as a small test on one deal. The saved answers are in `src/data/runs.json`.
 
 ## Run it
 
@@ -47,4 +47,4 @@ AI reading of new documents is off by default. To turn it on, set `ANTHROPIC_API
 
 ## Notes
 
-Built by Katie Robinson with React, the open-source Salt Design System, and help from an AI assistant. It uses only public documents. It is independent, and it is not affiliated with or approved by JPMorganChase or Stanford Health Care. It is not financial advice.
+Built by Katie Robinson with React, the open-source Salt Design System, and AI coding tools. It uses only public documents. It is independent, and it is not affiliated with or approved by JPMorganChase or Stanford Health Care. It is not financial advice.
