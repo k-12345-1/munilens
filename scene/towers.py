@@ -1,4 +1,4 @@
-"""Renders the MuniLens hero. Each lit window is $1 million of principal due, and every tower is 13 windows wide."""
+"""Renders the Parline hero. Each lit window is $1 million of principal due, and every tower is 13 windows wide."""
 import bpy,sys,random,math,json
 from mathutils import Vector
 from bpy_extras.object_utils import world_to_camera_view as proj
