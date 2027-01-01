@@ -1,6 +1,6 @@
-# MuniLens
+# Parline
 
-I built MuniLens to turn 330 pages of public bond documents into a two-page client brief. It takes one real hospital bond sale, compares its three documents, and shows what changed, what to ask the client, and the exact page behind every fact.
+I built Parline to turn 330 pages of public bond documents into a two-page client brief. It takes one real hospital bond sale, compares its three documents, and shows what changed, what to ask the client, and the exact page behind every fact.
 
 **Deal:** Stanford Health Care, California Health Facilities Financing Authority Revenue Bonds, 2026 Series A and B.
 
@@ -21,7 +21,7 @@ I built MuniLens to turn 330 pages of public bond documents into a two-page clie
 
 The opening picture is also a chart. Each window in the five front buildings is $1 million of principal due. `scene/towers.py` renders it in Blender.
 
-See the [product specification](public/MuniLens-Product-Specification.pdf) for requirements, architecture, evaluation, and controls.
+See the [product specification](public/Parline-Product-Specification.pdf) for requirements, architecture, evaluation, and controls.
 
 ## Test results, December 31, 2026
 
@@ -45,7 +45,7 @@ npm run dev
 npm test
 ```
 
-AI reading of new documents is off by default. To turn it on, set `ANTHROPIC_API_KEY` and `MUNILENS_UPLOADS=on` on the server. The key never reaches the browser.
+AI reading of new documents is off by default. To turn it on, set `ANTHROPIC_API_KEY` and `PARLINE_UPLOADS=on` on the server. The key never reaches the browser.
 
 ## Notes
 
