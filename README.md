@@ -7,8 +7,9 @@ I built MuniLens to turn 330 pages of public bond documents into a two-page clie
 ## What it does
 
 - **Coverage Brief:** six key developments, five client discussion priorities, and pro forma principal by fiscal year as a skyline, chart, or table. You can edit it and export it as a PDF.
-- **Transaction Review:** the proposal, official statement, and audit side by side, plus a pricing check that matches both published prices to three decimals, and a yield sensitivity table.
-- **Validation:** how the AI did on my 41 questions with known answers, and which mistakes my checks catch and miss.
+- **Transaction Review:** the proposal, official statement, and audit side by side, a timeline of when the bonds can change, and open items with an owner and a status.
+- **Structuring:** sizes a new bond issue under three repayment structures, and shows what a rise in yields does. It also has a pricing check that matches both published prices to three decimals, and a yield sensitivity table.
+- **Validation:** how the AI did on my 41 questions with known answers, which mistakes my checks catch and miss, and my plan for launching it at a bank.
 - **Analyze a document:** replays a recorded AI run with its evidence, or finds the pages most likely to answer ten common questions in any readable bond PDF, on your own device.
 
 ## How it works
@@ -27,6 +28,7 @@ See the [product specification](public/MuniLens-Product-Specification.pdf) for r
 | Test | Result |
 | --- | --- |
 | Bond prices | 2 of 2 match exactly |
+| Debt sizing | Rebuilds the real Series B principal, $178,035,000, from a $500M target |
 | Finding facts | 28 to 30 of 31, depending on the set-up |
 | Questions the documents cannot answer | 0 of 4 answers made up, in every set-up |
 | Harder questions with math across documents | 8 and 6 of 10 |
