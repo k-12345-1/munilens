@@ -1,35 +1,36 @@
 import{createContext,useContext,useEffect,useMemo,useRef,useState}from'react';
 import{Button,Drawer,DrawerCloseButton}from'@salt-ds/core';
-import data from'./data/facts.json';import{FINDINGS,ASKS,RECON}from'./data/brief.js';
+import data from'./data/facts.json';import{FINDINGS,ASKS,RECON,OPEN}from'./data/brief.js';
 import{SERIES,standard,actual,cut3,proForma,convention}from'./lib/pricing.js';import{connect}from'./lib/ai.js';
-import Fold from'./Fold.jsx';import Skyline from'./Skyline.jsx';import Validation from'./Validation.jsx';import Upload from'./Upload.jsx';
+import Fold from'./Fold.jsx';import Skyline from'./Skyline.jsx';import Validation from'./Validation.jsx';import Upload from'./Upload.jsx';import Sizing from'./Structuring.jsx';
 const{docs,facts}=data,SHORT={os:'Official statement',fs:'Audit',pr:'Proposal'};
 const KEY='munilens-v1';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 const usd=(n)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const where=(f)=>/^\d+$/.test(f.printed)||/^A-/.test(f.printed)?`page ${f.printed}`:f.printed;
 const Ctx=createContext();
 export default function App(){
-  const[tab,setTab]=useState(()=>['review','validation'].includes(location.hash.slice(1))?location.hash.slice(1):'brief');
+  const[tab,setTab]=useState(()=>['review','structuring','validation'].includes(location.hash.slice(1))?location.hash.slice(1):'brief');
   const[open,setOpen]=useState(null),[saved,setSaved]=useState(load),[up,setUp]=useState(false),[ai,setAi]=useState(null);
   useEffect(()=>{connect().then(setAi)},[]);
-  useEffect(()=>{const h=()=>{const t=location.hash.slice(1);if(['brief','review','validation'].includes(t))setTab(t)};addEventListener('hashchange',h);return()=>removeEventListener('hashchange',h)},[]);
-  useEffect(()=>{document.title=`${{brief:'Coverage Brief',review:'Transaction Review',validation:'Validation'}[tab]} | MuniLens`},[tab]);
+  useEffect(()=>{const h=()=>{const t=location.hash.slice(1);if(['brief','review','structuring','validation'].includes(t))setTab(t)};addEventListener('hashchange',h);return()=>removeEventListener('hashchange',h)},[]);
+  useEffect(()=>{document.title=`${{brief:'Coverage Brief',review:'Transaction Review',structuring:'Structuring',validation:'Validation'}[tab]} | MuniLens`},[tab]);
   const save=(p)=>setSaved(s=>{const n={...s,...p};try{localStorage.setItem(KEY,JSON.stringify(n))}catch{}return n});
   const go=(t)=>{setTab(t);history.replaceState(null,'','#'+t);scrollTo(0,0)};
   const marks=saved.marks||{};
   
-  const TABS=[['brief','Coverage Brief'],['review','Transaction Review'],['validation','Validation']];
-  const keys=(e)=>{const i=TABS.findIndex(t=>t[0]===tab),d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const n=TABS[(i+d+3)%3][0];go(n);document.getElementById('tab-'+n)?.focus()};
+  const TABS=[['brief','Coverage Brief'],['review','Transaction Review'],['structuring','Structuring'],['validation','Validation']];
+  const keys=(e)=>{const i=TABS.findIndex(t=>t[0]===tab),d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const n=TABS[(i+d+TABS.length)%TABS.length][0];go(n);document.getElementById('tab-'+n)?.focus()};
   return<Ctx.Provider value={{marks,setOpen}}>
     <div className="strip" aria-hidden="true"/>
     <header className="bar"><div className="wrap"><div className="brand">MuniLens<span>Designed and built by Katie Robinson</span></div>
       <div className="nav" role="tablist" aria-label="Sections" onKeyDown={keys}>{TABS.map(([k,l])=><button key={k} id={'tab-'+k} role="tab" aria-selected={tab===k} aria-controls="panel" tabIndex={tab===k?0:-1} onClick={()=>go(k)}>{l}</button>)}</div>
       <Button className="cta" sentiment="accented" onClick={()=>setUp(true)}>Analyze a document <Arrow/></Button></div></header>
     {tab==='brief'?<><div className="intro wrap"><div className="say"><h1>Coverage Brief</h1><p className="about">I built MuniLens to turn bond documents into a two-page client brief.</p></div><div className="who"><p className="case">Case study</p><p className="client">Stanford Health Care</p><p className="formal">330 pages on a $478M hospital bond issue</p></div></div>
-      <div className="printonly"><dl className="figs wrap"><div><dt>Aggregate principal</dt><dd>$478.035M</dd></div><div><dt>Gross bond proceeds</dt><dd>$500.000M</dd></div><div><dt>Coupon rate</dt><dd>5.00%</dd></div><div><dt>Scheduled maturities</dt><dd>2031 and 2035</dd></div></dl></div><Skyline open={()=>setOpen('sched')}/></>:<div className="deal"><div className="wrap"><p className="case">Case study: Stanford Health Care</p><h1>{tab==='review'?'Transaction Review':'Validation'}</h1><p className="sub">{tab==='review'?'I built this view to show where the three Stanford Health Care documents agree, and where they do not.':'I used the Stanford Health Care documents to test how often the AI gets it wrong, and which mistakes my checks catch.'}</p></div></div>}
+      <div className="printonly"><dl className="figs wrap"><div><dt>Aggregate principal</dt><dd>$478.035M</dd></div><div><dt>Gross bond proceeds</dt><dd>$500.000M</dd></div><div><dt>Coupon rate</dt><dd>5.00%</dd></div><div><dt>Scheduled maturities</dt><dd>2031 and 2035</dd></div></dl></div><Skyline open={()=>setOpen('sched')}/></>:<div className="deal"><div className="wrap"><p className="case">Case study: Stanford Health Care</p><h1>{TABS.find(t=>t[0]===tab)[1]}</h1><p className="sub">{tab==='structuring'?'I built this to size a new bond issue, and to check the prices on the last one.':tab==='review'?'I built this view to show where the three Stanford Health Care documents agree, and where they do not.':'I used the Stanford Health Care documents to test how often the AI gets it wrong, and which mistakes my checks catch.'}</p></div></div>}
     <main id="panel" role="tabpanel" aria-labelledby={'tab-'+tab}>
       {tab==='brief'&&<Brief{...{saved,save}}/>}
-      {tab==='review'&&<Review{...{setOpen}}/>}
+      {tab==='review'&&<Review{...{setOpen,saved,save}}/>}
+      {tab==='structuring'&&<><Sizing Src={Src}/><Pricing/></>}
       {tab==='validation'&&<Validation ai={ai}/>}
     </main>
     <footer><div className="wrap">Designed and built by Katie Robinson with AI coding tools and the open-source Salt Design System. MuniLens is an independent project that uses only public documents. It is not affiliated with or approved by JPMorganChase or Stanford Health Care, and it is not financial advice.</div></footer>
@@ -53,7 +54,8 @@ function Brief({saved,save}){
 const Arrow=()=><span className="arr" aria-hidden="true">→</span>;
 const FragmentRow=({r,max,m})=><><span>FY{r.year}</span><span className="b"><i style={{width:r.audit/max*100+'%'}}/><i style={{width:r.added/max*100+'%'}}/></span><span className="v">{m(r.total)}</span></>;
 
-function Review({setOpen}){
+function Review({setOpen,saved,save}){
+  const items=saved.items||{},put=(id,p)=>save({items:{...items,[id]:{...items[id],...p}}});
   const Cell=([t,id])=>id?<button className="cell" onClick={()=>setOpen(id)}>{t}</button>:<span className="mark" style={{fontSize:'inherit'}}>{t}</span>;
   const T=[['Principal','$300,000,000','$178,035,000','terms_a','terms_b'],['Coupon','5.00%','5.00%','terms_a','terms_b'],['Yield','3.99%','4.26%','terms_a','terms_b'],['Offering price','104.193','105.272','terms_a','terms_b'],['First optional call','May 15, 2031','May 15, 2035','call','call'],['Scheduled maturity','August 15, 2031','August 15, 2035','terms_a','terms_b'],['Latest possible maturity','August 15, 2066','August 15, 2066','max_mat','max_mat']];
   const[note,setNote]=useState(null);const only=note==='bad';
@@ -61,10 +63,10 @@ function Review({setOpen}){
   const Table=({rows})=><div className="scroll"><table className="t recon"><thead><tr><th>Item</th><th>Preliminary</th><th>Final</th><th>Audit</th><th>Change or status</th></tr></thead><tbody>
       {rows.map(r=><tr key={r.item}><td className="it"><b>{r.item}</b><div className="mark">{r.note}</div></td><td data-l="Preliminary">{Cell(r.pr)}</td><td data-l="Final">{Cell(r.os)}</td><td data-l="Audit">{Cell(r.fs)}</td><td data-l="Status"><span className={'st '+({Matched:'ok',Explained:'ok',Changed:'mid'}[r.r]||'bad')}>{r.chg||(r.r==='Needs review'?'Review required':'Reconciled')}</span></td></tr>)}</tbody></table></div>;
   return<><section className="wrap"><div className="tallys"><div className="bad"><b>1</b>needs review</div><div><b>3</b>changed</div><div><b>5</b>match</div></div>
-      <div className="flagged"><h3>One item to confirm: {main[0].item.toLowerCase()}</h3><p>{main[0].note}</p></div><Fold className="gap" more="Compare all 9 items" less="Hide the comparison"><Table rows={[...main,...rest]}/></Fold></section>
+      <Fold more="Compare all 9 items" less="Hide the comparison"><Table rows={[...main,...rest]}/></Fold></section>
+    <section className="wrap todo"><h2>Open items</h2><p className="lead">Assign each item and track it to done. Changes save in your browser.</p>{OPEN.map(o=>{const s=items[o.id]?.s||'Open';return<div className={'item'+(s==='Resolved'?' done':'')} key={o.id}><div><h3>{o.t}</h3><p>{o.why}</p><Src ids={o.src}/></div><label>Owner<input value={items[o.id]?.o||''} placeholder="Add a name" onChange={e=>put(o.id,{o:e.target.value})}/></label><label>Status<select value={s} onChange={e=>put(o.id,{s:e.target.value})}><option>Open</option><option>In progress</option><option>Resolved</option></select></label></div>})}</section>
     <section className="beige"><div className="wrap"><div><h2>When the bonds can change</h2><Timeline/></div>
-      <Fold className="gap" more="See all bond terms" less="Hide bond terms"><table className="t"><thead><tr><th/><th className="n">Series A</th><th className="n">Series B</th></tr></thead><tbody>{T.map(([l,a,b,x,y])=><tr key={l}><td>{l}</td><td className="n">{Cell([a,x])}</td><td className="n">{Cell([b,y])}</td></tr>)}</tbody></table></Fold></div></section>
-    <Pricing/></>}
+      <Fold className="gap" more="See all bond terms" less="Hide bond terms"><table className="t"><thead><tr><th/><th className="n">Series A</th><th className="n">Series B</th></tr></thead><tbody>{T.map(([l,a,b,x,y])=><tr key={l}><td>{l}</td><td className="n">{Cell([a,x])}</td><td className="n">{Cell([b,y])}</td></tr>)}</tbody></table></Fold></div></section></>}
 
 function Timeline(){
   const[s,setS]=useState('A-ext');const x=(y)=>(y-2026.78)/(2066.62-2026.78)*100;
