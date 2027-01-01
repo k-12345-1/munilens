@@ -38,3 +38,9 @@ export const RECON=[
 {item:'Commercial paper authorization',pr:['Not covered',null],os:['$650.0M planned','cp_plan'],fs:['$650.0M in effect','cp_up'],r:'Matched',note:'The plan was carried out on November 5, 2026.'},
 {item:'Underwriters',pr:['Goldman Sachs and J.P. Morgan','pr_uw'],os:['Goldman Sachs and J.P. Morgan','jpm'],fs:['Not covered',null],r:'Matched',note:'Goldman Sachs is the representative.'}
 ];
+/* Follow-ups the three documents leave open. */
+export const OPEN=[
+{id:'o1',t:'Confirm which series repaid the $200M of commercial paper',why:'The official statement credits Series A. The audit credits both series.',src:['sources','cp_repay']},
+{id:'o2',t:'Ask why S&P rated the bonds one notch higher',why:'The documents do not explain the change from AA- to AA.',src:['exp_rating','ratings']},
+{id:'o3',t:'Replace estimated financing costs with final costs',why:'The official statement still lists $3.2M as an estimate.',src:['sources']}
+];
