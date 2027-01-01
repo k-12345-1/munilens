@@ -81,3 +81,4 @@ main>section.fsec{padding-top:0;padding-bottom:0}.fsec>div{border-top:1px solid 
 @media(max-width:640px){.tallys b{font-size:25px!important}.fsec>div>.foldb{font-size:24px}.under .key b{font-size:16px}}
 @media print{.finds .find.find:nth-child(n){display:grid!important}.late{display:block!important}.about{display:none!important}.intro{padding-bottom:0}}
 .match span{margin-bottom:12px}.tallys b{white-space:nowrap}@media(max-width:640px){.tallys b{font-size:20px!important}}
+.about{text-wrap:balance;max-width:none!important}@media(min-width:1000px){.intro{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)!important}}
