@@ -1,7 +1,7 @@
 import{useEffect,useRef,useState}from'react';import{Button,Dialog,DialogHeader,DialogContent,DialogCloseButton}from'@salt-ds/core';
 import Sample from'./Sample.jsx';import{run,pick,check}from'./lib/engine.js';import{GENERIC}from'./data/questions.js';
 const LAB={issuer:'Issuer',borrower:'Who repays the bonds',par:'Total principal',last_maturity:'Final scheduled maturity',call:'First optional call',premium:'Issue premium or discount',ratings:'Ratings',underwriters:'Underwriters',security:'What secures the bonds',unusual:'Extension or forced sale back'};
-const ST={supported:['Supported','ok'],review:['Needs review','bad'],missing:['Not found','mid'],unchecked:['Not checked','mid']};
+const ST={supported:['Source matched','ok'],review:['Analyst review required','bad'],missing:['Not found','mid'],unchecked:['Not checked','mid']};
 export default function Upload({open,close,ai}){
   const[tab,setTab]=useState('sample'),[st,setSt]=useState({}),pdf=useRef(null),cv=useRef(null),[view,setView]=useState(null);
   async function read(file){
