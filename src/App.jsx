@@ -4,7 +4,7 @@ import data from'./data/facts.json';import{FINDINGS,ASKS,RECON,OPEN}from'./data/
 import{SERIES,standard,actual,cut3,proForma,convention}from'./lib/pricing.js';import{connect}from'./lib/ai.js';
 import Fold from'./Fold.jsx';import Skyline from'./Skyline.jsx';import Validation from'./Validation.jsx';import Upload from'./Upload.jsx';import Sizing from'./Structuring.jsx';
 const{docs,facts}=data,SHORT={os:'Official statement',fs:'Audit',pr:'Proposal'};
-const KEY='munilens-v1';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
+const KEY='parline-v1';const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch{return{}}};
 const usd=(n)=>n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
 const where=(f)=>/^\d+$/.test(f.printed)||/^A-/.test(f.printed)?`page ${f.printed}`:f.printed;
 const Ctx=createContext();
@@ -13,7 +13,7 @@ export default function App(){
   const[open,setOpen]=useState(null),[saved,setSaved]=useState(load),[up,setUp]=useState(false),[ai,setAi]=useState(null);
   useEffect(()=>{connect().then(setAi)},[]);
   useEffect(()=>{const h=()=>{const t=location.hash.slice(1);if(['brief','review','structuring','validation'].includes(t))setTab(t)};addEventListener('hashchange',h);return()=>removeEventListener('hashchange',h)},[]);
-  useEffect(()=>{document.title=`${{brief:'Coverage Brief',review:'Transaction Review',structuring:'Structuring',validation:'Validation'}[tab]} | MuniLens`},[tab]);
+  useEffect(()=>{document.title=`${{brief:'Coverage Brief',review:'Transaction Review',structuring:'Structuring',validation:'Validation'}[tab]} | Parline`},[tab]);
   const save=(p)=>setSaved(s=>{const n={...s,...p};try{localStorage.setItem(KEY,JSON.stringify(n))}catch{}return n});
   const go=(t)=>{setTab(t);history.replaceState(null,'','#'+t);scrollTo(0,0)};
   const marks=saved.marks||{};
@@ -22,10 +22,10 @@ export default function App(){
   const keys=(e)=>{const i=TABS.findIndex(t=>t[0]===tab),d={ArrowRight:1,ArrowLeft:-1}[e.key];if(!d)return;const n=TABS[(i+d+TABS.length)%TABS.length][0];go(n);document.getElementById('tab-'+n)?.focus()};
   return<Ctx.Provider value={{marks,setOpen}}>
     <div className="strip" aria-hidden="true"/>
-    <header className="bar"><div className="wrap"><div className="brand">MuniLens<span>Designed and built by Katie Robinson</span></div>
+    <header className="bar"><div className="wrap"><div className="brand">Parline<span>Designed and built by Katie Robinson</span></div>
       <div className="nav" role="tablist" aria-label="Sections" onKeyDown={keys}>{TABS.map(([k,l])=><button key={k} id={'tab-'+k} role="tab" aria-selected={tab===k} aria-controls="panel" tabIndex={tab===k?0:-1} onClick={()=>go(k)}>{l}</button>)}</div>
       <Button className="cta" sentiment="accented" onClick={()=>setUp(true)}>Analyze a document <Arrow/></Button></div></header>
-    {tab==='brief'?<><div className="intro wrap"><div className="say"><h1>Coverage Brief</h1><p className="about">I built MuniLens to turn bond documents into a two-page client brief.</p></div><div className="who"><p className="case">Case study</p><p className="client">Stanford Health Care</p><p className="formal">330 pages on a $478M hospital bond issue</p></div></div>
+    {tab==='brief'?<><div className="intro wrap"><div className="say"><h1>Coverage Brief</h1><p className="about">I built Parline to turn bond documents into a two-page client brief.</p></div><div className="who"><p className="case">Case study</p><p className="client">Stanford Health Care</p><p className="formal">330 pages on a $478M hospital bond issue</p></div></div>
       <div className="printonly"><dl className="figs wrap"><div><dt>Aggregate principal</dt><dd>$478.035M</dd></div><div><dt>Gross bond proceeds</dt><dd>$500.000M</dd></div><div><dt>Coupon rate</dt><dd>5.00%</dd></div><div><dt>Scheduled maturities</dt><dd>2031 and 2035</dd></div></dl></div><Skyline open={()=>setOpen('sched')}/></>:<div className="deal"><div className="wrap"><p className="case">Case study: Stanford Health Care</p><h1>{TABS.find(t=>t[0]===tab)[1]}</h1><p className="sub">{tab==='structuring'?'I built this to size a new bond issue, and to check the prices on the last one.':tab==='review'?'I built this view to show where the three Stanford Health Care documents agree, and where they do not.':'I used the Stanford Health Care documents to test how often the AI gets it wrong, and which mistakes my checks catch.'}</p></div></div>}
     <main id="panel" role="tabpanel" aria-labelledby={'tab-'+tab}>
       {tab==='brief'&&<Brief{...{saved,save}}/>}
@@ -33,7 +33,7 @@ export default function App(){
       {tab==='structuring'&&<><Sizing Src={Src}/><Pricing/></>}
       {tab==='validation'&&<Validation ai={ai}/>}
     </main>
-    <footer><div className="wrap">Designed and built by Katie Robinson with AI coding tools and the open-source Salt Design System. MuniLens is an independent project that uses only public documents. It is not affiliated with or approved by JPMorganChase or Stanford Health Care, and it is not financial advice.</div></footer>
+    <footer><div className="wrap">Designed and built by Katie Robinson with AI coding tools and the open-source Salt Design System. Parline is an independent project that uses only public documents. It is not affiliated with or approved by JPMorganChase or Stanford Health Care, and it is not financial advice.</div></footer>
     <Source id={open} close={()=>setOpen(null)} marks={marks} mark={(id,m)=>{const n={...marks};if(m)n[id]=m;else delete n[id];save({marks:n})}}/>
     <Upload open={up} close={()=>setUp(false)} ai={ai}/>
   </Ctx.Provider>}
